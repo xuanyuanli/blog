@@ -192,7 +192,6 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
     // 插件配置
     plugins: <UserPlugins>[
 
-        //'vuepress-plugin-baidu-autopush', // 百度自动推送
         [
             'vuepress-plugin-mermaidjs',
             {},
@@ -272,23 +271,17 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
             },
         ],
         [
-            'vuepress-plugin-comment', // 评论
+            require('./plugins/vuepress-plugin-giscus'), // 评论（Giscus / GitHub Discussions，前端无 secret）
             {
-                choosen: 'gitalk',
-                options: {
-                    clientID: 'f12e2c3504d2492490b9',
-                    clientSecret: '7d6f8ab9213ece57a5cb28f26abbd0cc9653c4f4',
-                    repo: 'blog-gitalk-comment', // GitHub 仓库
-                    owner: 'xuanyuanli', // GitHub仓库所有者
-                    admin: ['xuanyuanli'], // 对仓库有写权限的人
-                    // distractionFreeMode: true,
-                    pagerDirection: 'last', // 'first'正序 | 'last'倒序
-                    id: '<%- (frontmatter.permalink || frontmatter.to.path).slice(-16) %>', //  页面的唯一标识,长度不能超过50
-                    title: '「评论」<%- frontmatter.title %>', // GitHub issue 的标题
-                    labels: ['Gitalk', 'Comment'], // GitHub issue 的标签
-                    body:
-                        '页面：<%- window.location.origin + (frontmatter.to.path || window.location.pathname) %>', // GitHub issue 的内容
-                },
+                repo: 'xuanyuanli/blog-gitalk-comment',
+                repoId: 'R_kgDOHvDoSw',
+                category: 'Announcements',
+                categoryId: 'DIC_kwDOHvDoS84DN-P3',
+                mapping: 'pathname',
+                strict: '1',
+                reactionsEnabled: '1',
+                inputPosition: 'top',
+                lang: 'zh-CN',
             },
         ],
         [
@@ -334,5 +327,6 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
     extraWatchFiles: [
         '.vuepress/config.ts',
         '.vuepress/config/htmlModules.ts',
+        '.vuepress/plugins/vuepress-plugin-giscus/GiscusComment.vue',
     ],
 })

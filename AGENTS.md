@@ -91,7 +91,6 @@ npm run build
 
 ```bash
 npm run editFm
-npm run baiduPush
 npm run deploy
 ```
 

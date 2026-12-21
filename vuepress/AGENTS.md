@@ -1,14 +1,15 @@
-# CLAUDE.md
+# AGENTS.md
 
-此文件为 Claude Code (claude.ai/code) 在本仓库中工作时提供指导。
+本文件为 AI 编码代理在 `vuepress/` 子项目中工作时提供上下文和约定。
 
 ## 项目概述
 
-这是一个基于 VuePress 和 vdoing 主题构建的技术博客。博客包含后端开发（Java、Spring）、前端开发（JavaScript、HTML/CSS）、系统架构和各种编程主题的文章。
+这是基于 VuePress 和 vdoing 主题的旧技术博客，线上作为归档站点部署。内容覆盖后端（Java、Spring）、前端（JavaScript、HTML/CSS）、系统架构等。
 
-项目包含两个主要部分：
-1. 根目录下基于 VuePress 的博客站点
-2. `project/spring-jdk17-demo/` 目录下的 Spring Boot 示例项目
+本目录包含两部分：
+
+1. 基于 VuePress 的博客站点（当前目录）
+2. `project/spring-jdk17-demo/` 下的 Spring Boot 示例项目
 
 ## 架构说明
 
@@ -23,7 +24,6 @@
     - **styles/** - 自定义样式
 
 - **utils/** - 博客管理工具脚本
-  - **baiduPush.mjs** - 百度 SEO 推送
   - **editFrontmatter.mjs** - 批量编辑 markdown 元数据
   - **ftpSync.mjs** - FTP 部署工具
 
