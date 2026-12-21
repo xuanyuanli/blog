@@ -61,6 +61,8 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
                     {text: '基础', link: '/framework/base/'},
                     {text: '操作系统', link: '/framework/os/'},
                     {text: '计算机网络', link: '/framework/network/'},
+                    {text: '软件测试', link: '/framework/testing/'},
+                    {text: '持续交付', link: '/framework/delivery/'},
                     {text: '编程范式', link: '/framework/programmingParadigm/'},
                     {text: '安全', link: '/framework/security/'},
                     {text: '中间件', link: '/framework/middlewire/'},
