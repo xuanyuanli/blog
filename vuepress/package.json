@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "scripts": {
     "dev": "vuepress dev docs",
-    "build": "vuepress build docs",
+    "build": "node --max-old-space-size=4096 ./node_modules/vuepress/cli.js build docs",
     "deploy": "bash deploy.sh",
     "editFm": "node utils/editFrontmatter.mjs",
     "publish": "cd ./vdoing && npm publish && cd .. && yarn updateTheme",
@@ -15,6 +15,7 @@
   "devDependencies": {
     "chalk": "^5.0.1",
     "dayjs": "^1.9.7",
+    "esbuild-loader": "^2.21.0",
     "ftp": "^0.3.10",
     "gray-matter": "^4.0.3",
     "inquirer": "^7.1.0",
@@ -24,7 +25,6 @@
     "vuepress-plugin-autometa": "^0.1.13",
     "vuepress-plugin-baidu-tongji": "^1.0.1",
     "vuepress-plugin-demo-block": "^0.7.2",
-    "vuepress-plugin-flowchart": "^1.5.0",
     "vuepress-plugin-fulltext-search": "^2.2.1",
     "vuepress-plugin-mermaidjs": "^1.9.1",
     "vuepress-plugin-one-click-copy": "^1.0.2",

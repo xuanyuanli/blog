@@ -5,6 +5,10 @@ import {defineConfig4CustomTheme, UserPlugins} from 'vuepress/config'
 import {VdoingThemeConfig} from 'vuepress-theme-vdoing/types'
 // @ts-ignore
 import dayjs from 'dayjs'
+// @ts-ignore
+import webpack from 'webpack'
+// @ts-ignore
+import {ESBuildMinifyPlugin} from 'esbuild-loader'
 import htmlModules from './config/htmlModules' // 自定义插入的html块
 
 
@@ -199,10 +203,6 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
             {},
         ],
         [
-            'vuepress-plugin-flowchart',
-            {},
-        ],
-        [
             'vuepress-plugin-baidu-tongji', // 百度统计
             {
                 hm: '31b818a73b8dd8d2f51d66b25da84ead',
@@ -323,6 +323,39 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
         extractHeaders: ['h2', 'h3', 'h4', 'h5', 'h6'], // 提取标题到侧边栏的级别，默认['h2', 'h3']
         // @ts-ignore
         externalLinks: {target: '_blank', rel: 'noopener noreferrer nofollow'}
+    },
+
+    // 面向现代浏览器构建，跳过全量 babel-loader 转译以提升构建速度
+    evergreen: true,
+
+    // 关闭全站 chunk 自动 prefetch，避免首屏后台预拉取全站 270+ 篇文章 JS（约 44 MB）
+    shouldPrefetch: () => false,
+
+    chainWebpack(config, isServer) {
+        const isProd = process.env.NODE_ENV === 'production'
+
+        // 跳过 vue 核心库及已压缩的 mermaid.min.js 的 AST 解析
+        config.module.noParse(/^(vue|vue-router|vuex|vuex-router-sync)$|mermaid\.min\.js$/)
+
+        if (isServer && isProd) {
+            // 服务端渲染构建无需 source-map 与仅客户端 mounted() 中使用的 mermaid
+            config.devtool(false)
+            config
+                .plugin('ignore-mermaid-ssr')
+                .use(webpack.IgnorePlugin, [/^mermaid\/dist\/mermaid\.min$/])
+        }
+
+        if (!isServer && isProd) {
+            // 客户端生产构建使用 esbuild-loader 替代 Terser 与 optimize-css
+            config.optimization
+                .minimizer('esbuild')
+                .use(ESBuildMinifyPlugin, [{
+                    target: 'es2018',
+                    css: true,
+                    charset: 'utf8',
+                }])
+            config.plugins.delete('optimize-css')
+        }
     },
 
     // 监听文件变化并重新构建
