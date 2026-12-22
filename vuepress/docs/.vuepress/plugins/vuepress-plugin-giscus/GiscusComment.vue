@@ -31,6 +31,8 @@ export default {
       if (val) {
         this.attachToPage();
         this.reload();
+      } else {
+        this.teardownLoader();
       }
     },
   },
@@ -40,9 +42,21 @@ export default {
     if (this.visible) this.reload();
   },
   beforeDestroy() {
+    this.teardownLoader();
     if (this._obs) this._obs.disconnect();
   },
   methods: {
+    teardownLoader() {
+      if (this._io) {
+        this._io.disconnect();
+        this._io = null;
+      }
+      if (this._onLoad && typeof window !== "undefined") {
+        window.removeEventListener("load", this._onLoad);
+        this._onLoad = null;
+      }
+      this._loadToken = (this._loadToken || 0) + 1;
+    },
     attachToPage() {
       if (typeof document === "undefined" || !this.$el) return;
       const page =
@@ -62,36 +76,79 @@ export default {
     },
     reload() {
       if (typeof window === "undefined" || !this.visible) return;
+      this.teardownLoader();
+      const token = this._loadToken;
       this.$nextTick(() => {
+        if (token !== this._loadToken || !this.visible) return;
+        this.attachToPage();
         const host = this.$refs.host;
         if (!host) return;
         host.innerHTML = "";
-        const cfg = GISCUS_CONFIG || {};
-        const script = document.createElement("script");
-        script.src = SCRIPT_SRC;
-        script.async = true;
-        script.crossOrigin = "anonymous";
-        const attrs = {
-          "data-repo": cfg.repo,
-          "data-repo-id": cfg.repoId,
-          "data-category": cfg.category,
-          "data-category-id": cfg.categoryId,
-          "data-mapping": cfg.mapping || "pathname",
-          "data-strict": cfg.strict || "1",
-          "data-reactions-enabled": cfg.reactionsEnabled || "1",
-          "data-emit-metadata": "0",
-          "data-input-position": cfg.inputPosition || "top",
-          "data-theme": this.giscusTheme(),
-          "data-lang": cfg.lang || "zh-CN",
-          "data-loading": "lazy",
-        };
-        Object.keys(attrs).forEach((key) => {
-          if (attrs[key] != null && attrs[key] !== "") {
-            script.setAttribute(key, attrs[key]);
-          }
+        this.afterWindowLoad(() => {
+          if (token !== this._loadToken || !this.visible) return;
+          this.attachToPage();
+          this.loadWhenVisible(token);
         });
-        host.appendChild(script);
       });
+    },
+    afterWindowLoad(cb) {
+      if (typeof document === "undefined" || document.readyState === "complete") {
+        cb();
+        return;
+      }
+      this._onLoad = () => {
+        this._onLoad = null;
+        cb();
+      };
+      window.addEventListener("load", this._onLoad, { once: true });
+    },
+    loadWhenVisible(token) {
+      if (typeof window === "undefined" || !this.$el) return;
+      if (typeof IntersectionObserver !== "function") {
+        this.injectScript();
+        return;
+      }
+      this._io = new IntersectionObserver(
+        (entries) => {
+          if (token !== this._loadToken) return;
+          if (entries.some((entry) => entry.isIntersecting)) {
+            this._io.disconnect();
+            this._io = null;
+            this.injectScript();
+          }
+        },
+        { rootMargin: "400px 0px" }
+      );
+      this._io.observe(this.$el);
+    },
+    injectScript() {
+      const host = this.$refs.host;
+      if (!host) return;
+      host.innerHTML = "";
+      const cfg = GISCUS_CONFIG || {};
+      const script = document.createElement("script");
+      script.src = SCRIPT_SRC;
+      script.async = true;
+      script.crossOrigin = "anonymous";
+      const attrs = {
+        "data-repo": cfg.repo,
+        "data-repo-id": cfg.repoId,
+        "data-category": cfg.category,
+        "data-category-id": cfg.categoryId,
+        "data-mapping": cfg.mapping || "pathname",
+        "data-strict": cfg.strict || "1",
+        "data-reactions-enabled": cfg.reactionsEnabled || "1",
+        "data-emit-metadata": "0",
+        "data-input-position": cfg.inputPosition || "top",
+        "data-theme": this.giscusTheme(),
+        "data-lang": cfg.lang || "zh-CN",
+      };
+      Object.keys(attrs).forEach((key) => {
+        if (attrs[key] != null && attrs[key] !== "") {
+          script.setAttribute(key, attrs[key]);
+        }
+      });
+      host.appendChild(script);
     },
     setTheme() {
       if (!this.$el) return;
