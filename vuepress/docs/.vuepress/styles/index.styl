@@ -52,3 +52,15 @@ body .vuepress-plugin-demo-block__wrapper
   .highlight
     color: $accentColor
     font-weight: bold
+
+// 表格横向滚动容器（避免宽表格溢出覆盖右侧目录）
+.theme-vdoing-content
+  .table-wrapper
+    width 100%
+    overflow-x auto
+    margin 1rem 0
+    -webkit-overflow-scrolling touch
+    table
+      display table
+      width 100%
+      margin 0

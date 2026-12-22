@@ -321,7 +321,21 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
         lineNumbers: false,
         extractHeaders: ['h2', 'h3', 'h4', 'h5', 'h6'], // 提取标题到侧边栏的级别，默认['h2', 'h3']
         // @ts-ignore
-        externalLinks: {target: '_blank', rel: 'noopener noreferrer nofollow'}
+        externalLinks: {target: '_blank', rel: 'noopener noreferrer nofollow'},
+        extendMarkdown: (md: any) => {
+            const defaultTableOpen =
+                md.renderer.rules.table_open ||
+                ((tokens: any, idx: any, options: any, env: any, self: any) =>
+                    self.renderToken(tokens, idx, options))
+            const defaultTableClose =
+                md.renderer.rules.table_close ||
+                ((tokens: any, idx: any, options: any, env: any, self: any) =>
+                    self.renderToken(tokens, idx, options))
+            md.renderer.rules.table_open = (tokens: any, idx: any, options: any, env: any, self: any) =>
+                '<div class="table-wrapper">' + defaultTableOpen(tokens, idx, options, env, self)
+            md.renderer.rules.table_close = (tokens: any, idx: any, options: any, env: any, self: any) =>
+                defaultTableClose(tokens, idx, options, env, self) + '</div>'
+        }
     },
 
     // 面向现代浏览器构建，跳过全量 babel-loader 转译以提升构建速度
