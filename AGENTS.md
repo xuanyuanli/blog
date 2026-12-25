@@ -10,7 +10,6 @@
 .
 ├── astro/           # 新站，Astro + React + Tailwind CSS
 ├── vuepress/        # 旧博客，VuePress + vdoing 主题，历史技术文章归档
-├── stock-cli/       # A 股尾随止损 CLI（波动分级、止损线）
 ├── agents/          # Cursor CLI 调研编排（如 ai-bubble-playbook）
 └── build.sh         # 服务器侧构建部署脚本
 ```
@@ -21,6 +20,7 @@
 - `../personal-assistant/nginx/`：Nginx 配置
 - `../personal-assistant/vaultwarden/`：自建 Vaultwarden
 - `../personal-assistant/weekly-rotation/`：ETF 周线轮动策略常驻服务（含回测）
+- `../personal-assistant/stock-cli/`：A 股尾随止损 CLI（波动分级、止损线）
 
 新站负责当前个人品牌页和 AI 编程相关内容；旧站保存大量历史技术文章，并通常部署到归档路径。
 
@@ -113,24 +113,6 @@ npm run deploy
 - Markdown frontmatter 会影响分类、归档、导航和 SEO，批量修改前优先查看相邻文章格式。
 - 优化文章时，保持作者原有中文表达风格，不要把文章改成生硬的模板化说明。
 
-## stock-cli 尾随止损工具
-
-目录：`stock-cli/`
-
-用途：A 股尾随止损 CLI — 根据近 6 月波动给出建议回撤阈值、当前止损线、触发状态与执行纪律。仅支持沪深北 A 股。
-
-常用命令：
-
-```bash
-cd stock-cli
-npm install
-npm run build
-node dist/cli.js 688120 --json
-npm test
-```
-
-与 stock-analysis 集成：生成 A 股报告前运行 `node stock-cli/dist/cli.js {代码} --json`，将 JSON 中的止损线、波动分级等写入报告。
-
 ## personal-ops 运维工具
 
 位置：`../personal-assistant/personal-ops/`（跨仓库的个人项目运维 CLI）
@@ -195,8 +177,7 @@ bash build.sh --with-archive
 
 - 修改 `astro/` 后，至少运行 `npm run build`。
 - 修改 `vuepress/` 后，至少运行 `npm run build`。
-- 修改 `stock-cli/` 后，运行 `npm run build` 与 `npm test`。
-- 修改 `../personal-assistant/` 下的 `weekly-rotation/`、`vaultwarden/`、`nginx/` 或 `personal-ops/` 时，到对应目录按其 README 验证；部署使用 `pops rotation`、`pops vault`、`pops nginx`。
+- 修改 `../personal-assistant/` 下的 `weekly-rotation/`、`vaultwarden/`、`nginx/`、`stock-cli/` 或 `personal-ops/` 时，到对应目录按其 README 验证；部署使用 `pops rotation`、`pops vault`、`pops nginx`。
 - 修改 `../personal-assistant/personal-ops/` 后，运行 `npm run build`。
 - 修改 Nginx 配置后，部署前应执行 `nginx -t`，`personal-ops` 的同步流程会在远程验证后再 reload。
 
@@ -221,4 +202,5 @@ python scripts/docx/docx.py unpack path/to/file.docx path/to/unpacked/
 - AI 算力主线 + 成交额 Top200 + 右侧技术筛选：使用 `.cursor/skills/ai-right-side-screen/`；结果持久化在 `data/ai-pool.json`、`data/exclude-codes.txt`。
 - 调整 ETF 周线轮动策略或回测：查看 `../personal-assistant/weekly-rotation/src/`（策略参数在 `config.ts`，回测在 `backtest.ts`），部署用 `pops rotation`。
 - 部署/调整 Vaultwarden：查看 `../personal-assistant/vaultwarden/`，部署用 `pops nginx` + `pops vault`。
+- 调整 A 股尾随止损工具：查看 `../personal-assistant/stock-cli/`，运行 `npm run build` 与 `npm test`。
 - 调整部署流程：查看 `build.sh`、`../personal-assistant/personal-ops/` 和 `../personal-assistant/nginx/nginx.conf`。
