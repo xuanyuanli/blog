@@ -11,14 +11,16 @@
 ├── astro/           # 新站，Astro + React + Tailwind CSS
 ├── vuepress/        # 旧博客，VuePress + vdoing 主题，历史技术文章归档
 ├── stock-cli/       # A 股尾随止损 CLI（波动分级、止损线）
-├── weekly-rotation/ # ETF 周线轮动策略常驻服务（含回测），部署为 systemd 服务
-├── vaultwarden/     # 自建 Vaultwarden（Bitwarden 兼容），Docker Compose
-├── nginx/           # Nginx 配置
 ├── agents/          # Cursor CLI 调研编排（如 ai-bubble-playbook）
 └── build.sh         # 服务器侧构建部署脚本
 ```
 
-个人项目的运维 CLI 已迁移至同级仓库的 `../personal-assistant/personal-ops/`（命令 `pops`），不再位于本仓库中。
+以下个人项目已迁移至同级仓库的 `../personal-assistant/`，不再位于本仓库：
+
+- `../personal-assistant/personal-ops/`：个人运维 CLI（命令 `pops`）
+- `../personal-assistant/nginx/`：Nginx 配置
+- `../personal-assistant/vaultwarden/`：自建 Vaultwarden
+- `../personal-assistant/weekly-rotation/`：ETF 周线轮动策略常驻服务（含回测）
 
 新站负责当前个人品牌页和 AI 编程相关内容；旧站保存大量历史技术文章，并通常部署到归档路径。
 
@@ -129,53 +131,6 @@ npm test
 
 与 stock-analysis 集成：生成 A 股报告前运行 `node stock-cli/dist/cli.js {代码} --json`，将 JSON 中的止损线、波动分级等写入报告。
 
-## weekly-rotation 周线轮动服务
-
-目录：`weekly-rotation/`
-
-用途：ETF 周线轮动策略常驻服务 — 每周最后一个交易日 14:30（上海时间）对比标的池（沪深300ETF / 创业板50ETF / 纳指100ETF，共 3 只）近 4 个交易周累计涨幅，取最高者，为正则持有、为负则空仓；决策经 Server酱 推送，持仓状态写 `state.json`。内置回测。周K 拉取对 159949 等品种做多源回退（auto / 东财 / 腾讯 fqkline，兼容 `week`/`qfqweek`）。
-
-技术栈：TypeScript（CJS + strict）、`stock-api`（行情与前复权周K）、`chinese-days`（节假日）。
-
-常用命令：
-
-```bash
-cd weekly-rotation
-npm install
-npm run build
-node dist/cli.js once --dry-run       # 立即计算一次，不发通知不写状态
-node dist/cli.js backtest             # 回测沪深300+创业板50+纳指100
-node dist/cli.js backtest --end 2024-12-31
-node dist/cli.js combos               # 组合枚举（当前池 3 只）
-node dist/cli.js backtest --start 2024-07-08
-npm test
-```
-
-部署：`pops rotation` — 上传产物 + `Dockerfile` 到远程 `/data/apps/weekly-rotation/`，远程 `docker build` 后以容器 `weekly-rotation` 运行（`--restart unless-stopped`，`data/` 挂载为 `/data` 持久化 `state.json`）。通知密钥 `SERVERCHAN_SENDKEY` 优先取服务器环境变量（`-e` 注入），其次 personal-ops 本地 conf（写远程 `.env` 后 `--env-file` 注入）。远程日志：`docker logs -f weekly-rotation`。
-
-## vaultwarden 密码库
-
-目录：`vaultwarden/`
-
-用途：自建 Vaultwarden（Bitwarden 兼容），官方镜像 + Docker Compose，反代到 https://vault.xuanyuanli.cn。
-
-本地准备：
-
-```bash
-cd vaultwarden
-cp .env.example .env
-# 填写 ADMIN_TOKEN（openssl rand -base64 48）；首次 SIGNUPS_ALLOWED=true
-```
-
-部署：
-
-```bash
-pops nginx
-pops vault
-```
-
-远程：`/data/apps/vaultwarden/`，容器 `vaultwarden` 监听 `127.0.0.1:8222`，数据在 `data/`。`.env` 与 `ADMIN_TOKEN` 不进 git。注册完首账号后将 `SIGNUPS_ALLOWED=false` 再部署一次。日志：`docker logs -f vaultwarden`。
-
 ## personal-ops 运维工具
 
 位置：`../personal-assistant/personal-ops/`（跨仓库的个人项目运维 CLI）
@@ -207,7 +162,7 @@ pops nginx
 pops versions [project]
 ```
 
-- 工作区默认取 `personal-assistant` 的上级目录，博客仓库位于 `<workspaceRoot>/blog`；可在 `pops config` 或环境变量 `PERSONAL_OPS_WORKSPACE` 中覆盖。
+- 工作区默认取 `personal-assistant` 的上级目录，博客站点位于 `<workspaceRoot>/blog`，`nginx`、`vaultwarden`、`weekly-rotation` 位于 `../personal-assistant/` 对应目录；可在 `pops config` 或环境变量 `PERSONAL_OPS_WORKSPACE` 中覆盖工作区根目录。
 - 配置和 SSH 凭证由 `personal-ops` 的本地 `conf` 管理，首次运行会自动迁移原 `blog-ops` 凭证。
 - `pops` 未安装时，可在 `../personal-assistant/personal-ops` 执行 `npm install && npm run build && npm link`。
 
@@ -221,9 +176,9 @@ pops versions [project]
 - `src/version-manager.ts`
 - `src/config.ts`
 
-## Nginx 与部署
+## 部署与 Nginx
 
-Nginx 配置位于 `nginx/nginx.conf`。
+Nginx 配置已迁移至 `../personal-assistant/nginx/nginx.conf`，通过 `pops nginx` 同步。
 
 服务器侧脚本：
 
@@ -241,8 +196,7 @@ bash build.sh --with-archive
 - 修改 `astro/` 后，至少运行 `npm run build`。
 - 修改 `vuepress/` 后，至少运行 `npm run build`。
 - 修改 `stock-cli/` 后，运行 `npm run build` 与 `npm test`。
-- 修改 `weekly-rotation/` 后，运行 `npm run build` 与 `npm test`，必要时用 `node dist/cli.js once --dry-run` 验证。
-- 修改 `vaultwarden/` 后，运行 `pops vault`（必要时先 `pops nginx`）。
+- 修改 `../personal-assistant/` 下的 `weekly-rotation/`、`vaultwarden/`、`nginx/` 或 `personal-ops/` 时，到对应目录按其 README 验证；部署使用 `pops rotation`、`pops vault`、`pops nginx`。
 - 修改 `../personal-assistant/personal-ops/` 后，运行 `npm run build`。
 - 修改 Nginx 配置后，部署前应执行 `nginx -t`，`personal-ops` 的同步流程会在远程验证后再 reload。
 
@@ -265,6 +219,6 @@ python scripts/docx/docx.py unpack path/to/file.docx path/to/unpacked/
 - 修改历史技术文章：在 `vuepress/docs/` 下按分类查找，保持相邻文件格式。
 - 调整旧博客主题或插件：查看 `vuepress/docs/.vuepress/`。
 - AI 算力主线 + 成交额 Top200 + 右侧技术筛选：使用 `.cursor/skills/ai-right-side-screen/`；结果持久化在 `data/ai-pool.json`、`data/exclude-codes.txt`。
-- 调整 ETF 周线轮动策略或回测：查看 `weekly-rotation/src/`（策略参数在 `config.ts`，回测在 `backtest.ts`），部署用 `pops rotation`。
-- 部署/调整 Vaultwarden：查看 `vaultwarden/`，部署用 `pops nginx` + `pops vault`。
-- 调整部署流程：查看 `build.sh`、`../personal-assistant/personal-ops/` 和 `nginx/nginx.conf`。
+- 调整 ETF 周线轮动策略或回测：查看 `../personal-assistant/weekly-rotation/src/`（策略参数在 `config.ts`，回测在 `backtest.ts`），部署用 `pops rotation`。
+- 部署/调整 Vaultwarden：查看 `../personal-assistant/vaultwarden/`，部署用 `pops nginx` + `pops vault`。
+- 调整部署流程：查看 `build.sh`、`../personal-assistant/personal-ops/` 和 `../personal-assistant/nginx/nginx.conf`。
