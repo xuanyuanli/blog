@@ -14,10 +14,11 @@
 ├── weekly-rotation/ # ETF 周线轮动策略常驻服务（含回测），部署为 systemd 服务
 ├── vaultwarden/     # 自建 Vaultwarden（Bitwarden 兼容），Docker Compose
 ├── nginx/           # Nginx 配置
-├── blog-ops/        # 博客运维 CLI
 ├── agents/          # Cursor CLI 调研编排（如 ai-bubble-playbook）
 └── build.sh         # 服务器侧构建部署脚本
 ```
+
+个人项目的运维 CLI 已迁移至同级仓库的 `../personal-assistant/personal-ops/`（命令 `pops`），不再位于本仓库中。
 
 新站负责当前个人品牌页和 AI 编程相关内容；旧站保存大量历史技术文章，并通常部署到归档路径。
 
@@ -27,7 +28,7 @@
 - 修改文章时，短代码、命令、关键字和 API 名称使用反引号包裹。
 - VuePress 旧文章末尾通常保留 `**祝你变得更强!**`。
 - 不要随意移动历史文章目录。VuePress 依赖目录结构、数字前缀和 frontmatter 生成导航与分类。
-- 不要提交或写入服务器密码、私钥、Token 等敏感信息。部署工具的连接配置由本地 `conf` 持久化管理。
+- 不要提交或写入服务器密码、私钥、Token 等敏感信息。部署工具的连接配置由 `personal-ops` 通过本地 `conf` 持久化管理（已自动迁移原 `blog-ops` 凭证）。
 - 跨子项目改动时分别在对应目录安装依赖、运行命令，不要假设根目录存在统一的 npm 工作区。
 
 ## Astro 新站
@@ -150,7 +151,7 @@ node dist/cli.js backtest --start 2024-07-08
 npm test
 ```
 
-部署：`node blog-ops/bin/bops.js rotation` — 上传产物 + `Dockerfile` 到远程 `/data/apps/weekly-rotation/`，远程 `docker build` 后以容器 `weekly-rotation` 运行（`--restart unless-stopped`，`data/` 挂载为 `/data` 持久化 `state.json`）。通知密钥 `SERVERCHAN_SENDKEY` 优先取服务器环境变量（`-e` 注入），其次 bops 本地 conf（写远程 `.env` 后 `--env-file` 注入）。远程日志：`docker logs -f weekly-rotation`。
+部署：`pops rotation` — 上传产物 + `Dockerfile` 到远程 `/data/apps/weekly-rotation/`，远程 `docker build` 后以容器 `weekly-rotation` 运行（`--restart unless-stopped`，`data/` 挂载为 `/data` 持久化 `state.json`）。通知密钥 `SERVERCHAN_SENDKEY` 优先取服务器环境变量（`-e` 注入），其次 personal-ops 本地 conf（写远程 `.env` 后 `--env-file` 注入）。远程日志：`docker logs -f weekly-rotation`。
 
 ## vaultwarden 密码库
 
@@ -169,40 +170,46 @@ cp .env.example .env
 部署：
 
 ```bash
-node blog-ops/bin/bops.js nginx
-node blog-ops/bin/bops.js vault
+pops nginx
+pops vault
 ```
 
 远程：`/data/apps/vaultwarden/`，容器 `vaultwarden` 监听 `127.0.0.1:8222`，数据在 `data/`。`.env` 与 `ADMIN_TOKEN` 不进 git。注册完首账号后将 `SIGNUPS_ALLOWED=false` 再部署一次。日志：`docker logs -f vaultwarden`。
 
-## blog-ops 运维工具
+## personal-ops 运维工具
 
-目录：`blog-ops/`
+位置：`../personal-assistant/personal-ops/`（跨仓库的个人项目运维 CLI）
 
 用途：本地构建、SSH 上传、Nginx 配置同步和远程版本管理。
 
-常用命令：
+安装与构建：
 
 ```bash
-cd blog-ops
+cd ../personal-assistant/personal-ops
 npm install
 npm run build
-npm run start
+npm link
 ```
 
 CLI 用法：
 
 ```bash
-node bin/bops.js
-node bin/bops.js new
-node bin/bops.js old
-node bin/bops.js new --skip-build
-node bin/bops.js rotation
-node bin/bops.js rotation --skip-build
-node bin/bops.js vault
-node bin/bops.js nginx
-node bin/bops.js versions
+pops                          # 交互菜单
+pops config                   # 配置服务器连接与工作区
+pops blog new                 # 构建并发布 Astro 新站
+pops blog old                 # 构建并发布 VuePress 旧站
+pops blog all                 # 构建并发布新旧博客
+pops blog new --skip-build
+pops rotation
+pops rotation --skip-build
+pops vault
+pops nginx
+pops versions [project]
 ```
+
+- 工作区默认取 `personal-assistant` 的上级目录，博客仓库位于 `<workspaceRoot>/blog`；可在 `pops config` 或环境变量 `PERSONAL_OPS_WORKSPACE` 中覆盖。
+- 配置和 SSH 凭证由 `personal-ops` 的本地 `conf` 管理，首次运行会自动迁移原 `blog-ops` 凭证。
+- `pops` 未安装时，可在 `../personal-assistant/personal-ops` 执行 `npm install && npm run build && npm link`。
 
 部署工具会把旧版本归档到远程服务器，并记录版本历史。修改部署逻辑时重点检查：
 
@@ -227,7 +234,7 @@ bash build.sh --with-archive
 
 `build.sh` 默认只构建并部署 Astro 新站；传入 `--with-archive` 或 `-a` 时会同时构建 VuePress 旧博客并部署到归档路径。
 
-注意：`build.sh` 和 `blog-ops` 都能部署博客，但实现方式和远程路径约定可能不同。修改部署相关代码前，需要同时检查脚本、运维工具和 Nginx 配置，避免线上路径不一致。
+注意：`build.sh` 和 `personal-ops` 都能部署博客，但实现方式和远程路径约定可能不同。修改部署相关代码前，需要同时检查脚本、运维工具和 Nginx 配置，避免线上路径不一致。
 
 ## 验证建议
 
@@ -235,9 +242,9 @@ bash build.sh --with-archive
 - 修改 `vuepress/` 后，至少运行 `npm run build`。
 - 修改 `stock-cli/` 后，运行 `npm run build` 与 `npm test`。
 - 修改 `weekly-rotation/` 后，运行 `npm run build` 与 `npm test`，必要时用 `node dist/cli.js once --dry-run` 验证。
-- 修改 `vaultwarden/` 后，运行 `node blog-ops/bin/bops.js vault`（必要时先 `bops nginx`）。
-- 修改 `blog-ops/` 后，运行 `npm run build`。
-- 修改 Nginx 配置后，部署前应执行 `nginx -t`，`blog-ops` 的同步流程会在远程验证后再 reload。
+- 修改 `vaultwarden/` 后，运行 `pops vault`（必要时先 `pops nginx`）。
+- 修改 `../personal-assistant/personal-ops/` 后，运行 `npm run build`。
+- 修改 Nginx 配置后，部署前应执行 `nginx -t`，`personal-ops` 的同步流程会在远程验证后再 reload。
 
 ## DOCX 文档（Word）
 
@@ -258,6 +265,6 @@ python scripts/docx/docx.py unpack path/to/file.docx path/to/unpacked/
 - 修改历史技术文章：在 `vuepress/docs/` 下按分类查找，保持相邻文件格式。
 - 调整旧博客主题或插件：查看 `vuepress/docs/.vuepress/`。
 - AI 算力主线 + 成交额 Top200 + 右侧技术筛选：使用 `.cursor/skills/ai-right-side-screen/`；结果持久化在 `data/ai-pool.json`、`data/exclude-codes.txt`。
-- 调整 ETF 周线轮动策略或回测：查看 `weekly-rotation/src/`（策略参数在 `config.ts`，回测在 `backtest.ts`），部署用 `bops rotation`。
-- 部署/调整 Vaultwarden：查看 `vaultwarden/`，部署用 `bops nginx` + `bops vault`。
-- 调整部署流程：查看 `build.sh`、`blog-ops/` 和 `nginx/nginx.conf`。
+- 调整 ETF 周线轮动策略或回测：查看 `weekly-rotation/src/`（策略参数在 `config.ts`，回测在 `backtest.ts`），部署用 `pops rotation`。
+- 部署/调整 Vaultwarden：查看 `vaultwarden/`，部署用 `pops nginx` + `pops vault`。
+- 调整部署流程：查看 `build.sh`、`../personal-assistant/personal-ops/` 和 `nginx/nginx.conf`。

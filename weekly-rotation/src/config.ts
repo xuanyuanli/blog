@@ -32,7 +32,7 @@ export function resolveDataDir(cliDataDir?: string): string {
 
 /**
  * Server酱 SendKey，从环境变量读取（不落盘、不入库）。
- * 服务器上由 systemd 的 EnvironmentFile（bops 部署时写入的 .env）注入。
+ * 服务器上由 Docker 的 --env-file（personal-ops 部署时写入的 .env）注入。
  */
 export function getServerChanSendKey(): string | undefined {
   const key = process.env.SERVERCHAN_SENDKEY?.trim();

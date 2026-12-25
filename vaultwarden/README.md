@@ -6,7 +6,7 @@
 
 1. DNS：`vault.xuanyuanli.cn` A 记录指向博客服务器
 2. 服务器磁盘建议空闲 ≥ 5G（可先 `docker image prune` / `docker builder prune`）
-3. 已配置 bops SSH（`blog-ops`）
+3. 已配置 personal-ops SSH（`../personal-assistant/personal-ops`，首次使用在 personal-ops 目录执行 `npm link` 安装 `pops` 命令）
 
 ## 本地准备
 
@@ -22,10 +22,8 @@ cp .env.example .env
 ## 部署
 
 ```bash
-cd blog-ops
-npm run build
-node bin/bops.js nginx   # 同步 vault 反代
-node bin/bops.js vault   # 上传 compose/.env 并 docker compose up
+pops nginx   # 同步 vault 反代
+pops vault   # 上传 compose/.env 并 docker compose up
 ```
 
 远程目录：`/data/apps/vaultwarden/`  
@@ -40,7 +38,7 @@ docker logs -f vaultwarden
 ## 首次使用
 
 1. 打开 https://vault.xuanyuanli.cn ，注册第一个账号（主密码无法找回，务必牢记）
-2. 将本地 `.env` 中 `SIGNUPS_ALLOWED=false`，再执行 `node bin/bops.js vault`
+2. 将本地 `.env` 中 `SIGNUPS_ALLOWED=false`，再执行 `pops vault`
 3. 管理页：https://vault.xuanyuanli.cn/admin （填 `ADMIN_TOKEN`）
 4. 官方 Bitwarden 客户端 → 自托管 → 服务器 URL：`https://vault.xuanyuanli.cn`
 
@@ -58,4 +56,4 @@ docker logs -f vaultwarden
 
 1. 备份 `data/`
 2. 修改 `docker-compose.yml` 中的 image tag
-3. `node bin/bops.js vault`
+3. `pops vault`
