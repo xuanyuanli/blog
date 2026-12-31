@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { ExternalLink } from 'lucide-react';
 import { caseStudies } from '@/content/site';
 
 /** 实践案例板块组件 - 展示用 AI 完成的项目案例 */
@@ -60,6 +61,24 @@ export default function CaseStudy() {
                   </li>
                 ))}
               </ul>
+
+              {/* 外部链接 */}
+              {cs.links && cs.links.length > 0 && (
+                <div className="flex flex-wrap gap-3 mt-6 pt-5 border-t border-white/10">
+                  {cs.links.map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 px-4 py-2 text-sm rounded-xl border border-white/10 bg-[var(--card-bg)] hover:border-accent-start/50 transition-all duration-300 text-[var(--text-secondary)] hover:text-white"
+                    >
+                      <span>{link.label}</span>
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
+                  ))}
+                </div>
+              )}
             </motion.div>
           ))}
         </div>

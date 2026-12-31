@@ -16,7 +16,7 @@ export default function Archive() {
         >
           <h2 className="text-3xl md:text-4xl font-bold mb-4">历史作品</h2>
           <p className="text-[var(--text-secondary)] mb-8 max-w-xl mx-auto">
-            2018-2024 年的技术博客存档。那时还是手工编程的时代，记录了 Java、Spring、前端等技术的探索历程。
+            2018 年至今的技术博客与知识库存档，涵盖后端架构、反爬虫与数据抓取、前端及工程化实践。
           </p>
 
           <a

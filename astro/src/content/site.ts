@@ -4,8 +4,10 @@ import type { Profile, Philosophy, CaseStudy, NavItem } from '@/lib/types';
 export const profile: Profile = {
   name: '轩辕李',
   tagline: '和 AI 一起编程',
-  subtitle: '实践者 / 思考者',
+  subtitle: '数据抓取与管道工程 / AI 编程实践者',
   github: 'https://github.com/xuanyuanli',
+  apify: 'https://apify.com/xuanyuan_labs',
+  devto: 'https://dev.to/xuanyuanli',
   email: 'xuanyuanli999@gmail.com',
   archiveUrl: '/archive/',
 };
@@ -60,6 +62,39 @@ export const philosophies: Philosophy[] = [
 
 /** 实践案例 */
 export const caseStudies: CaseStudy[] = [
+  {
+    id: 'apify-data-pipelines',
+    title: '海外监管与招投标数据监控套件（Apify Store）',
+    description:
+      '面向欧美政府采购与监管公告的按量付费数据管道，封装复杂的官方 API 怪癖、增量状态追踪与结构化输出，直接对接 AI Agent 与自动化工作流。',
+    tags: ['Apify Actors', 'Node.js', 'REST / XML API', 'n8n', 'MCP'],
+    highlights: [
+      '已上线 EU TED、SEC EDGAR、UK Procurement 3 个商业化数据监控 Actor',
+      '针对官方接口分页上限、隐式排序、节流策略与 XML 解析做工程化容错',
+      '内置增量去重与低内存调度（256 MB 级运行），单次运行成本可控',
+      '配套开源 public-data-agent-recipes，提供 n8n / MCP / Python 即用集成模板',
+    ],
+    links: [
+      { label: 'Apify Store', url: 'https://apify.com/xuanyuan_labs' },
+      { label: 'GitHub 模板库', url: 'https://github.com/xuanyuanli/public-data-agent-recipes' },
+    ],
+  },
+  {
+    id: 'scraping-engineering',
+    title: '生产级反爬与自动化抓取工程',
+    description:
+      '沉淀面向复杂目标站点的无头浏览器池化调度、反检测工程与周期性监测实战，关注长周期运行的稳定性与资源成本控制。',
+    tags: ['Playwright', 'Java', 'Anti-Bot', 'Data Pipeline', 'Automation'],
+    highlights: [
+      'playwright-stealth-pool：面向并发场景的浏览器实例池与反检测基础封装',
+      'rent-radar：长期运行的房源增量监测与告警实践',
+      '持续沉淀反爬虫攻防、网络抓包调试与低成本采集工程方法论',
+    ],
+    links: [
+      { label: 'playwright-stealth-pool', url: 'https://github.com/xuanyuanli/playwright-stealth-pool' },
+      { label: 'rent-radar', url: 'https://github.com/xuanyuanli/rent-radar' },
+    ],
+  },
   {
     id: 'this-site',
     title: '本站：用 AI 重构个人品牌站点',

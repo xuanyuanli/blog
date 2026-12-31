@@ -12,6 +12,14 @@ export interface Philosophy {
   description: string;
 }
 
+/** 案例外部链接 */
+export interface CaseStudyLink {
+  /** 链接显示文本 */
+  label: string;
+  /** 链接地址 */
+  url: string;
+}
+
 /** 实践案例 */
 export interface CaseStudy {
   /** 唯一标识 */
@@ -24,6 +32,8 @@ export interface CaseStudy {
   tags: string[];
   /** 案例详情/亮点 */
   highlights: string[];
+  /** 相关外部链接 */
+  links?: CaseStudyLink[];
 }
 
 /** 思考碎片 */
@@ -50,6 +60,10 @@ export interface Profile {
   subtitle: string;
   /** GitHub 链接 */
   github: string;
+  /** Apify Store 链接 */
+  apify: string;
+  /** Dev.to 链接 */
+  devto: string;
   /** 邮箱 */
   email: string;
   /** 旧博客存档路径 */
