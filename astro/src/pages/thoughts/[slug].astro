@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Navbar from '@/components/Navbar.astro';
 import { profile } from '@/content/site';
+import { buildThoughtPostingJsonLd } from '@/lib/seo';
 
 export async function getStaticPaths() {
   const entries = await getCollection('thoughts');
@@ -22,13 +23,27 @@ export async function getStaticPaths() {
 
 const currentYear = new Date().getFullYear();
 const { entry, newer, older } = Astro.props;
+const slug = entry.data.path || entry.slug;
 const title = entry.data.title;
 const date = entry.data.date.toISOString().slice(0, 10);
 const excerpt = entry.data.excerpt;
 const { Content } = await entry.render();
+const postingJsonLd = buildThoughtPostingJsonLd({
+  title,
+  description: excerpt,
+  datePublished: date,
+  slug,
+});
 ---
 
-<BaseLayout title={`${title} | ${profile.name}`} description={excerpt}>
+<BaseLayout
+  title={`${title} | ${profile.name}`}
+  description={excerpt}
+  ogType="article"
+  publishedTime={date}
+  canonicalPath={`/thoughts/${slug}/`}
+  jsonLd={postingJsonLd}
+>
   <Navbar />
   <main class="py-12 sm:py-16 px-5 sm:px-8">
     <article class="max-w-3xl mx-auto">

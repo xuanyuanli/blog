@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Navbar from '@/components/Navbar.astro';
 import { profile } from '@/content/site';
+import { buildThoughtsCollectionJsonLd } from '@/lib/seo';
 import type { Thought } from '@/lib/types';
 
 const currentYear = new Date().getFullYear();
+const description = '轩辕李关于 AI 产品、工程协作、Agent 落地与系统架构的真实思考笔记。';
 const entries = await getCollection('thoughts');
 const thoughts: Thought[] = entries
   .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
@@ -16,11 +18,15 @@ const thoughts: Thought[] = entries
     excerpt: entry.data.excerpt,
     content: entry.body ?? '',
   }));
+
+const thoughtsJsonLd = buildThoughtsCollectionJsonLd(thoughts, description);
 ---
 
 <BaseLayout
   title={`思考碎片 | ${profile.name}`}
-  description="轩辕李关于 AI 产品、工程协作、Agent 落地与系统架构的真实思考笔记。"
+  description={description}
+  canonicalPath="/thoughts/"
+  jsonLd={thoughtsJsonLd}
 >
   <Navbar />
   <main class="py-12 sm:py-16 px-5 sm:px-8">

@@ -294,13 +294,13 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
             "sitemap",
             {
                 // 配置选项
-                "hostname": "https://www.xuanyuanli.cn"
+                "hostname": "https://xuanyuanli.cn"
             },
         ],
         [
             'autometa',
             {
-                canonical_base: 'https://www.xuanyuanli.cn',
+                canonical_base: 'https://xuanyuanli.cn',
             }
         ],
         [
@@ -312,8 +312,8 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
         [
             require('./plugins/vuepress-plugin-wxshare'),
             {
-                serverUrl: 'https://www.xuanyuanli.cn/wechat/jsSdkConfig',
-                host: 'https://www.xuanyuanli.cn',
+                serverUrl: 'https://xuanyuanli.cn/wechat/jsSdkConfig',
+                host: 'https://xuanyuanli.cn',
                 debug: false
             }
         ]

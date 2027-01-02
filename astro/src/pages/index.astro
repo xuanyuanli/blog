@@ -8,8 +8,14 @@ import CaseStudy from '@/components/CaseStudy.astro';
 import Writing from '@/components/Writing.astro';
 import KnowledgeBase from '@/components/KnowledgeBase.astro';
 import Contact from '@/components/Contact.astro';
-import { manualUpdates, featuredArchivePermalinks } from '@/content/site';
+import {
+  collaborations,
+  featuredArchivePermalinks,
+  manualUpdates,
+  profile,
+} from '@/content/site';
 import { getArchiveData, getFeaturedArchivePosts } from '@/lib/archive';
+import { buildHomeJsonLdZh } from '@/lib/seo';
 import type { Thought, UpdateItem } from '@/lib/types';
 
 /** 获取主站全部思考文章（按日期倒序） */
@@ -49,9 +55,25 @@ const latestUpdates: UpdateItem[] = [...manualUpdates, ...thoughtUpdates, ...arc
   .filter((item) => Boolean(item.date))
   .sort((a, b) => b.date.localeCompare(a.date))
   .slice(0, 5);
+const homeJsonLd = buildHomeJsonLdZh({
+  name: profile.name,
+  alternateName: 'Xuanyuan Li',
+  jobTitle: profile.tagline,
+  description: '轩辕李的个人主页：AI 产品架构顾问，懂技术、懂产品、懂运维，帮助团队与独立创业者把 AI 想法做成架构清晰、成本可控、跑得稳的真实产品。',
+  email: profile.email,
+  github: profile.github,
+  apify: profile.apify,
+  devto: profile.devto,
+  collaborations,
+});
 ---
 
-<BaseLayout enableAutoLangRedirect={true} canonicalPair={true}>
+<BaseLayout
+  enableAutoLangRedirect={true}
+  canonicalPair={true}
+  canonicalPath="/"
+  jsonLd={homeJsonLd}
+>
   <Navbar />
   <main>
     <Hero

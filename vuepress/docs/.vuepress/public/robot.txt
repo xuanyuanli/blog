@@ -2,4 +2,4 @@ User-agent: *
 
 Allow: /
 
-Sitemap: https://www.xuanyuanli.cn/sitemap.xml
+Sitemap: https://xuanyuanli.cn/sitemap.xml

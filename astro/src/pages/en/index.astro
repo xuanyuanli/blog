@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Navbar from '@/components/Navbar.astro';
 import { getArchiveData } from '@/lib/archive';
+import { buildHomeJsonLdEn } from '@/lib/seo';
 import {
   seoMetaEn,
   profileEn,
@@ -32,6 +33,17 @@ const toneClasses: Record<ActiveUpdateEn['tone'], string> = {
 function isExternalUrl(url: string): boolean {
   return /^https?:\/\//.test(url);
 }
+const homeJsonLdEn = buildHomeJsonLdEn({
+  name: profileEn.name,
+  alternateName: '轩辕李',
+  jobTitle: profileEn.tagline,
+  description: seoMetaEn.description,
+  email: profileEn.email,
+  github: profileEn.github,
+  apify: profileEn.apify,
+  devto: profileEn.devto,
+  collaborations: collaborationsEn,
+});
 ---
 
 <BaseLayout
@@ -40,6 +52,8 @@ function isExternalUrl(url: string): boolean {
   description={seoMetaEn.description}
   keywords={seoMetaEn.keywords}
   canonicalPair={true}
+  canonicalPath="/en/"
+  jsonLd={homeJsonLdEn}
 >
   <Navbar lang="en" />
 
