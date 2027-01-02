@@ -21,8 +21,8 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
     locales: {
         '/': {
             lang: 'zh-CN',
-            title: "轩辕李的博客",
-            description: '轩辕李的技术博客,自我成长，变得更强',
+            title: "轩辕李 · 技术知识库",
+            description: '轩辕李的技术知识库（2018 至今），覆盖架构演进、后端、前端、运维与 AI 工程实战',
         }
     },
     // @ts-ignore
@@ -32,7 +32,8 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
     themeConfig: {
         // 导航配置
         nav: [
-            {text: '首页', link: '/'},
+            {text: '← 返回主站', link: 'https://xuanyuanli.cn/'},
+            {text: '知识库首页', link: '/'},
             {
                 text: '后端',
                 link: '/server/', //目录页链接，此处link是vdoing主题新增的配置项，有二级导航时，可以点击一级导航跳到目录页
@@ -83,6 +84,7 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
                     {text: '归档', link: '/archives/'},
                 ],
             },
+            {text: '与我合作', link: 'https://xuanyuanli.cn/#collaborate'},
         ],
         sidebarDepth: 2, // 侧边栏显示深度，默认1，最大2（显示到h3标题）
         logo: '/img/logo-35.png', // 导航栏logo
@@ -125,8 +127,8 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
         // sidebarOpen: false, // 初始状态是否打开左侧边栏，默认true
         // pageButton: false, // 是否显示快捷翻页按钮，默认true
 
-        // 默认外观模式（用户未在页面手动修改过模式时才生效，否则以用户设置的模式为准），可选：'auto' | 'light' | 'dark' | 'read'，默认'auto'。
-        // defaultMode: 'auto',
+        // 默认外观模式（与主站暖白浅色风格保持一致；访客仍可手动切换深色/阅读模式）
+        defaultMode: 'light',
 
         // 侧边栏  'structuring' | { mode: 'structuring', collapsable: Boolean} | 'auto' | <自定义>    温馨提示：目录页数据依赖于结构化的侧边栏数据，如果你不设置为'structuring',将无法使用目录页
         sidebar: 'structuring',
@@ -139,9 +141,9 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
 
         // 博主信息 (显示在首页侧边栏)
         blogger: {
-            avatar: 'https://cdn.jsdelivr.net/gh/xuanyuanli/Img@master/picx/logo-460.1cne90qt8wu8.jpg',
+            avatar: '/img/logo-460.png',
             name: '轩辕李',
-            slogan: '勇猛精进，星辰大海',
+            slogan: 'AI 产品架构顾问 · 勇猛精进，星辰大海',
         },
 
         // 社交图标 (显示于博主信息栏和页脚栏。内置图标：https://doc.xugaoyi.com/pages/a20ce8/#social)
@@ -191,7 +193,7 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
             },
         ],
         ['meta', {name: 'baidu-site-verification', content: '7F55weZDDc'}],
-        ['meta', {name: 'theme-color', content: '#11a8cd'}], // 移动浏览器主题颜色
+        ['meta', {name: 'theme-color', content: '#FAF8F4'}], // 移动浏览器主题颜色
     ],
 
 

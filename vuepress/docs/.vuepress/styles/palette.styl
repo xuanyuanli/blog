@@ -1,64 +1,52 @@
-//***vdoing主题-样式变量（你可以修改这些变量值以覆盖主题使用的样式变量）***//
+//***vdoing主题-样式变量（与 Astro 个人主站统一：暖宣纸白 + 深炭黑 + 暖陶土橙）***//
 
-// 以下注释的变量仅供参考，主题使用的最新变量请查看：https://github.com/xugaoyi/vuepress-theme-vdoing/blob/master/theme-vdoing/styles/palette.styl
+// 颜色
+$bannerTextColor = #1C1917
+$accentColor = #D95B26
+$activeColor = #B84718
+$arrowBgColor = #D6CCB9
 
-// // 颜色
-
-// $bannerTextColor = #fff // 首页banner区(博客标题)文本颜色
-// $accentColor = #11A8CD // 主题色
-// $activeColor = #ff5722
-// $arrowBgColor = #ccc
-
-// // 布局
-// $navbarHeight = 3.6rem
-// $sidebarWidth = 18rem
-// $contentWidth = 860px
-// $homePageWidth = 1100px
-// $rightMenuWidth = 230px // 右侧菜单
-
-// // 代码块
+// 代码块
 $lineNumbersWrapperWidth = 1.7rem
 
- // 浅色模式
- .theme-mode-light
-   //--bodyBg: #f4f4f4
-   //--mainBg: rgba(255,255,255,1)
-   //--sidebarBg: rgba(255,255,255,.8)
-   //--blurBg: rgba(255,255,255,.9)
-   //--textColor: #004050
-   //--textLightenColor: #0085AD
-   //--borderColor: rgba(0,0,0,.15)
-   //// 代码块浅色主题
-   //--codeBg: #f6f6f6
-   //--codeColor: #525252
-   //codeThemeLight()
-    // 代码块深色主题
-    --codeBg: #252526
-    --codeColor: #fff
-    codeThemeDark()
+// 浅色模式（默认，与主站保持一致的暖纸媒色板）
+.theme-mode-light
+  --bodyBg: #FAF8F4
+  --mainBg: #FFFFFF
+  --sidebarBg: rgba(250, 248, 244, 0.94)
+  --blurBg: rgba(250, 248, 244, 0.92)
+  --customBlockBg: #F3EFE7
+  --textColor: #1C1917
+  --textLightenColor: #B84718
+  --borderColor: #E6DFD3
+  --codeBg: #221E1A
+  --codeColor: #F5F0E6
+  codeThemeDark()
 
-// // 深色模式
-// .theme-mode-dark
-//   --bodyBg: rgb(39,39,43)
-//   --mainBg: rgba(30,30,34,1)
-//   --sidebarBg: rgba(30,30,34,.8)
-//   --blurBg: rgba(30,30,34,.8)
-//   --textColor: rgb(140,140,150)
-//   --textLightenColor: #0085AD
-//   --borderColor: #2C2C3A
-//   --codeBg: #252526
-//   --codeColor: #fff
-//   codeThemeDark()
+// 深色模式（暖炭黑基调 + 暖橙高亮，避免冷青割裂）
+.theme-mode-dark
+  --bodyBg: #191715
+  --mainBg: #221E1A
+  --sidebarBg: rgba(25, 23, 21, 0.92)
+  --blurBg: rgba(25, 23, 21, 0.9)
+  --customBlockBg: #2A2520
+  --textColor: #D6D0C7
+  --textLightenColor: #EB7B4B
+  --borderColor: #352F29
+  --codeBg: #141210
+  --codeColor: #F5F0E6
+  codeThemeDark()
 
-// // 阅读模式
-// .theme-mode-read
-//   --bodyBg: rgb(240,240,208)
-//   --mainBg: rgba(245,245,213,1)
-//   --sidebarBg: rgba(245,245,213,.8)
-//   --blurBg: rgba(245,245,213,.9)
-//   --textColor: #004050
-//   --textLightenColor: #0085AD
-//   --borderColor: rgba(0,0,0,.15)
-//   --codeBg: #282c34
-//   --codeColor: #fff
-//   codeThemeDark()
+// 阅读模式（护眼宣纸暖色调）
+.theme-mode-read
+  --bodyBg: #F3ECE0
+  --mainBg: #FBF6EC
+  --sidebarBg: rgba(243, 236, 224, 0.92)
+  --blurBg: rgba(243, 236, 224, 0.9)
+  --customBlockBg: #EFE5D4
+  --textColor: #2D241C
+  --textLightenColor: #B84718
+  --borderColor: #E0D5C3
+  --codeBg: #221E1A
+  --codeColor: #F5F0E6
+  codeThemeDark()
