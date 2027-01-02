@@ -1,11 +1,31 @@
 ---
-import { navItems, profile } from '@/content/site';
+import { navItems as navItemsZh, profile as profileZh } from '@/content/site';
+import { navItemsEn, profileEn } from '@/content/site.en';
+
+interface Props {
+  lang?: 'zh' | 'en';
+}
+
+const { lang = 'zh' } = Astro.props;
+const isEn = lang === 'en';
+const navItems = isEn ? navItemsEn : navItemsZh;
+const profile = isEn ? profileEn : profileZh;
+
+const homeHref = isEn ? '/en/' : '/';
+const switchTargetLang = isEn ? 'zh' : 'en';
+const switchHref = isEn ? '/' : '/en/';
+const switchLabel = isEn ? '中文' : 'EN';
+const switchAriaLabel = isEn ? '切换至中文页面' : 'Switch to English page';
+const navAriaLabel = isEn ? 'Primary navigation' : '主导航';
+const mobileNavAriaLabel = isEn ? 'Mobile navigation' : '移动端导航';
+const menuOpenLabel = isEn ? 'Open navigation menu' : '展开导航菜单';
+const menuCloseLabel = isEn ? 'Close navigation menu' : '收起导航菜单';
 ---
 
 <header class="sticky top-0 z-50 bg-paper/92 backdrop-blur-md border-b border-line">
   <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
     <!-- 品牌印记 -->
-    <a href="/" class="flex items-center gap-2.5 group shrink-0">
+    <a href={homeHref} class="flex items-center gap-2.5 group shrink-0">
       <span
         class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-accent text-white font-serif text-sm font-bold tracking-tight transition-transform duration-200 group-hover:scale-105"
         aria-hidden="true"
@@ -22,54 +42,91 @@ import { navItems, profile } from '@/content/site';
     </a>
 
     <!-- 桌面端导航 -->
-    <nav class="hidden md:flex items-center gap-5 lg:gap-7" aria-label="主导航">
+    <nav class="hidden md:flex items-center gap-5 lg:gap-7" aria-label={navAriaLabel}>
       {navItems.map((item) => (
         <a
           href={item.href}
           class="group inline-flex items-baseline gap-1.5 text-sm text-ink-muted hover:text-ink transition-colors whitespace-nowrap"
         >
-          <span class="font-serif text-xs text-accent/85 group-hover:text-accent transition-colors">
+          <span class={`${isEn ? 'font-mono text-[11px]' : 'font-serif text-xs'} text-accent/85 group-hover:text-accent transition-colors`}>
             {item.index}
           </span>
           <span>{item.label}</span>
         </a>
       ))}
+      <span class="h-3.5 w-px bg-line-strong" aria-hidden="true"></span>
+      <a
+        href={switchHref}
+        data-lang-switch={switchTargetLang}
+        aria-label={switchAriaLabel}
+        class="inline-flex items-center px-2.5 py-1 rounded-md border border-line-strong/80 bg-paper-card hover:border-accent/60 hover:text-accent font-mono text-xs font-medium text-ink-muted transition-colors whitespace-nowrap"
+      >
+        {switchLabel}
+      </a>
     </nav>
 
-    <!-- 移动端菜单按钮 -->
-    <button
-      id="mobile-menu-toggle"
-      type="button"
-      class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line text-ink hover:border-accent/50 hover:text-accent transition-colors"
-      aria-label="展开导航菜单"
-      aria-expanded="false"
-      aria-controls="mobile-menu-panel"
-    >
-      <svg id="menu-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
-      </svg>
-      <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-    </button>
+    <!-- 移动端右侧操作区 -->
+    <div class="flex md:hidden items-center gap-2 shrink-0">
+      <a
+        href={switchHref}
+        data-lang-switch={switchTargetLang}
+        aria-label={switchAriaLabel}
+        class="inline-flex items-center px-2.5 h-9 rounded-lg border border-line bg-paper-card hover:border-accent/50 hover:text-accent font-mono text-xs font-medium text-ink-muted transition-colors"
+      >
+        {switchLabel}
+      </a>
+      <button
+        id="mobile-menu-toggle"
+        type="button"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line text-ink hover:border-accent/50 hover:text-accent transition-colors"
+        aria-label={menuOpenLabel}
+        data-label-open={menuOpenLabel}
+        data-label-close={menuCloseLabel}
+        aria-expanded="false"
+        aria-controls="mobile-menu-panel"
+      >
+        <svg id="menu-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- 移动端展开菜单 -->
   <nav
     id="mobile-menu-panel"
     class="hidden md:hidden border-t border-line bg-paper"
-    aria-label="移动端导航"
+    aria-label={mobileNavAriaLabel}
   >
-    <div class="max-w-7xl mx-auto px-5 py-3 grid grid-cols-2 gap-1.5">
-      {navItems.map((item) => (
+    <div class="max-w-7xl mx-auto px-5 py-3">
+      <div class="grid grid-cols-2 gap-1.5">
+        {navItems.map((item) => (
+          <a
+            href={item.href}
+            class="flex items-baseline gap-2 px-3 py-2.5 rounded-lg text-sm text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
+          >
+            <span class={`${isEn ? 'font-mono text-[11px]' : 'font-serif text-xs'} text-accent`}>{item.index}</span>
+            <span>{item.label}</span>
+          </a>
+        ))}
+      </div>
+      <div class="mt-2 pt-2.5 border-t border-line flex items-center justify-between px-3 py-1">
+        <span class="text-xs text-ink-subtle">
+          {isEn ? 'Language' : '语言版本'}
+        </span>
         <a
-          href={item.href}
-          class="flex items-baseline gap-2 px-3 py-2.5 rounded-lg text-sm text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
+          href={switchHref}
+          data-lang-switch={switchTargetLang}
+          aria-label={switchAriaLabel}
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-line-strong/80 bg-paper-card hover:border-accent/60 hover:text-accent font-mono text-xs font-medium text-ink transition-colors"
         >
-          <span class="font-serif text-xs text-accent">{item.index}</span>
-          <span>{item.label}</span>
+          <span>{switchLabel}</span>
+          <span aria-hidden="true">→</span>
         </a>
-      ))}
+      </div>
     </div>
   </nav>
 </header>
@@ -86,7 +143,9 @@ import { navItems, profile } from '@/content/site';
     iconOpen.classList.toggle('hidden', open);
     iconClose.classList.toggle('hidden', !open);
     toggleBtn.setAttribute('aria-expanded', String(open));
-    toggleBtn.setAttribute('aria-label', open ? '收起导航菜单' : '展开导航菜单');
+    const openLabel = toggleBtn.getAttribute('data-label-open') || 'Open navigation menu';
+    const closeLabel = toggleBtn.getAttribute('data-label-close') || 'Close navigation menu';
+    toggleBtn.setAttribute('aria-label', open ? closeLabel : openLabel);
   }
 
   toggleBtn?.addEventListener('click', () => {

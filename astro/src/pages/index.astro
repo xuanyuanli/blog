@@ -51,7 +51,7 @@ const latestUpdates: UpdateItem[] = [...manualUpdates, ...thoughtUpdates, ...arc
   .slice(0, 5);
 ---
 
-<BaseLayout>
+<BaseLayout enableAutoLangRedirect={true} canonicalPair={true}>
   <Navbar />
   <main>
     <Hero

@@ -1,0 +1,692 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Navbar from '@/components/Navbar.astro';
+import { getArchiveData } from '@/lib/archive';
+import {
+  seoMetaEn,
+  profileEn,
+  activeUpdatesEn,
+  collaborationsEn,
+  collaborationPrinciplesEn,
+  caseStudiesEn,
+  principlesEn,
+  englishResources,
+  domainLabelsEn,
+  contactChannelsEn,
+  contactTemplatePromptsEn,
+  type ActiveUpdateEn,
+} from '@/content/site.en';
+
+const archiveData = getArchiveData();
+const totalCount = archiveData.totalCount;
+const sinceYear = archiveData.sinceYear;
+const totalLabel = totalCount > 0 ? `${totalCount}+` : '200+';
+const currentYear = new Date().getFullYear();
+
+const toneClasses: Record<ActiveUpdateEn['tone'], string> = {
+  accent: 'bg-accent-soft text-accent border-accent/20',
+  neutral: 'bg-paper-warm text-ink-muted border-line-strong/80',
+  sage: 'bg-[#F0F4F1] text-[#355C45] border-[#D3E0D6]',
+};
+
+function isExternalUrl(url: string): boolean {
+  return /^https?:\/\//.test(url);
+}
+---
+
+<BaseLayout
+  lang="en"
+  title={seoMetaEn.title}
+  description={seoMetaEn.description}
+  keywords={seoMetaEn.keywords}
+  canonicalPair={true}
+>
+  <Navbar lang="en" />
+
+  <main>
+    <!-- Hero: 3-column editorial layout -->
+    <section id="about" class="border-b border-line">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-9 pb-12 lg:pt-12 lg:pb-16">
+        <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.18fr)_minmax(240px,0.78fr)_minmax(0,1fr)] gap-9 lg:gap-8 xl:gap-11 items-start">
+          <!-- Left: Positioning & CTAs -->
+          <div class="flex flex-col justify-center">
+            <div class="inline-flex items-center gap-3 font-mono text-[11px] sm:text-xs text-ink-muted tracking-[0.12em] uppercase mb-5">
+              <span class="w-8 h-px bg-accent shrink-0" aria-hidden="true"></span>
+              <span>{profileEn.eyebrow}</span>
+            </div>
+
+            <h1 class="font-serif text-[2.45rem] sm:text-5xl xl:text-[3.35rem] font-bold text-accent leading-[1.12] tracking-[-0.02em]">
+              {profileEn.tagline}
+            </h1>
+
+            <p class="font-serif text-xl sm:text-[1.45rem] font-semibold text-ink mt-4 leading-snug">
+              {profileEn.heroSubtitle}
+            </p>
+
+            <div class="mt-6 pl-4 border-l-2 border-accent/60 space-y-1.5">
+              {profileEn.mantraLines.map((line) => (
+                <p class="font-serif text-[0.98rem] sm:text-[1.06rem] text-ink tracking-[0.015em] font-medium">
+                  {line}
+                </p>
+              ))}
+            </div>
+
+            <p class="mt-6 text-[15px] leading-[1.82] text-ink-muted max-w-xl">
+              {profileEn.bio}
+            </p>
+
+            <div class="mt-8 flex flex-wrap items-center gap-3.5">
+              <a
+                href="#collaborate"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors shadow-sm"
+              >
+                <span>Work With Me</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href="#cases"
+                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-paper-card border border-line-strong hover:border-accent/60 hover:text-accent text-ink text-sm font-medium transition-colors"
+              >
+                <span>Selected Work</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Center: Warm editorial portrait card -->
+          <div class="flex flex-col items-center lg:pt-2">
+            <figure class="w-full max-w-[290px] bg-paper-card border border-line rounded-2xl p-2.5 shadow-editorial">
+              <div class="relative aspect-square rounded-xl overflow-hidden bg-[#F7F5F0]">
+                <img
+                  src={profileEn.avatar}
+                  alt="Xuanyuan Li portrait"
+                  width="460"
+                  height="460"
+                  class="w-full h-full object-cover object-top"
+                  loading="eager"
+                  decoding="async"
+                />
+                <div
+                  class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white/70 via-white/20 to-transparent"
+                  aria-hidden="true"
+                ></div>
+              </div>
+              <figcaption class="px-2 pt-3.5 pb-1.5 text-center">
+                <div class="font-serif text-base font-bold text-ink tracking-wide">
+                  {profileEn.name}
+                </div>
+                <div class="text-xs text-ink-muted mt-1">
+                  {profileEn.avatarRole}
+                </div>
+                <div class="mt-2.5 pt-2.5 border-t border-line font-mono text-[11px] text-ink-subtle tracking-wide">
+                  Since {sinceYear} · {totalLabel} Essays (CN)
+                </div>
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Right: Latest & Active -->
+          <aside
+            id="updates"
+            class="bg-paper-card border border-line rounded-2xl p-5 sm:p-6 shadow-card scroll-mt-20"
+            aria-labelledby="updates-heading-en"
+          >
+            <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
+              <h2 id="updates-heading-en" class="font-serif text-xl font-bold text-ink">
+                Latest &amp; Active
+              </h2>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-soft border border-accent/20 text-[11px] font-medium text-accent shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+                <span>{profileEn.statusBadge}</span>
+              </span>
+            </div>
+
+            <ul class="divide-y divide-line">
+              {activeUpdatesEn.map((item) => (
+                <li>
+                  <a
+                    href={item.url}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                    class="group block py-3.5 hover:bg-paper/70 -mx-2 px-2 rounded-lg transition-colors"
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-mono text-[11px] text-ink-subtle tabular-nums shrink-0">
+                          {item.meta}
+                        </span>
+                        <span
+                          class={`inline-flex items-center px-1.5 py-0.5 rounded border text-[10px] leading-none font-medium shrink-0 ${toneClasses[item.tone]}`}
+                        >
+                          {item.tag}
+                        </span>
+                      </div>
+                      <span class="text-[11px] text-ink-subtle group-hover:text-accent transition-colors shrink-0">
+                        View →
+                      </span>
+                    </div>
+                    <p class="text-[13.5px] leading-snug text-ink font-medium group-hover:text-accent transition-colors line-clamp-2">
+                      {item.title}
+                    </p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+
+            <div class="mt-3 pt-3.5 border-t border-line flex items-center justify-between gap-3 text-xs">
+              <a
+                href={profileEn.devto}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-muted hover:text-accent font-medium transition-colors"
+              >
+                Dev.to Articles ↗
+              </a>
+              <a
+                href={profileEn.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-ink-muted hover:text-accent font-medium transition-colors"
+              >
+                GitHub Repos ↗
+              </a>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Work With Me -->
+    <section id="collaborate" class="py-16 sm:py-20 border-b border-line scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-2xl mb-10 sm:mb-12">
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+            <span>03</span>
+            <span aria-hidden="true">·</span>
+            <span>WORK WITH ME</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            A clear, lightweight interface for real engineering work
+          </h2>
+          <p class="mt-3.5 text-[15px] sm:text-base text-ink-muted leading-relaxed">
+            Whether you are taking an AI product to production or unblocking a hard data pipeline, here are four scoped ways we can work together.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {collaborationsEn.map((item) => (
+            <article class="bg-paper-card border border-line rounded-2xl p-6 sm:p-7 hover:border-accent/45 hover:shadow-card transition-all duration-200 flex flex-col">
+              <div class="flex items-start justify-between gap-4 pb-4 border-b border-line">
+                <h3 class="font-serif text-xl sm:text-[1.32rem] font-bold text-ink leading-snug">
+                  {item.title}
+                </h3>
+                <span class="font-mono text-xs font-medium text-accent bg-accent-soft border border-accent/20 px-2 py-0.5 rounded shrink-0">
+                  {item.index}
+                </span>
+              </div>
+
+              <dl class="mt-5 space-y-3.5 text-sm leading-relaxed flex-1">
+                <div>
+                  <dt class="inline-block font-mono text-[11px] text-ink-subtle tracking-wider mr-2">
+                    [Problem]
+                  </dt>
+                  <dd class="inline text-ink-muted">{item.painPoint}</dd>
+                </div>
+                <div>
+                  <dt class="inline-block font-mono text-[11px] text-ink-subtle tracking-wider mr-2">
+                    [Format]
+                  </dt>
+                  <dd class="inline text-ink-muted">{item.engagement}</dd>
+                </div>
+                <div>
+                  <dt class="inline-block font-mono text-[11px] text-accent tracking-wider mr-2">
+                    [Deliverables]
+                  </dt>
+                  <dd class="inline text-ink font-medium">{item.deliverables}</dd>
+                </div>
+              </dl>
+
+              <div class="mt-5 pt-4 border-t border-line/80 text-xs text-ink-subtle">
+                <span class="text-ink-muted font-medium">Best for: </span>
+                {item.audience}
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="mt-8 bg-paper-warm/80 border border-line rounded-2xl p-6 sm:p-7">
+          <div class="flex items-center gap-2.5 mb-5">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+            <h3 class="font-serif text-base font-bold text-ink">Working Principles &amp; Boundaries</h3>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {collaborationPrinciplesEn.map((principle) => (
+              <div>
+                <h4 class="text-sm font-semibold text-ink mb-1.5">{principle.title}</h4>
+                <p class="text-sm text-ink-muted leading-relaxed">{principle.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Selected Work -->
+    <section id="cases" class="py-16 sm:py-20 border-b border-line scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-2xl mb-10 sm:mb-12">
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+            <span>04</span>
+            <span aria-hidden="true">·</span>
+            <span>SELECTED WORK</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            Shipped systems running in production
+          </h2>
+          <p class="mt-3.5 text-[15px] sm:text-base text-ink-muted leading-relaxed">
+            Three core tracks behind my advisory and delivery work: commercial data products, resilient anti-bot infrastructure, and enterprise modernization.
+          </p>
+        </div>
+
+        <div class="space-y-6">
+          {caseStudiesEn.map((study) => (
+            <article class="bg-paper-card border border-line rounded-2xl p-6 sm:p-8 shadow-card hover:border-line-strong transition-colors">
+              <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-6 lg:gap-10 items-start">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                    <span class="font-mono text-xs text-ink-subtle tabular-nums">
+                      CASE {study.index}
+                    </span>
+                    <span class="h-3 w-px bg-line-strong" aria-hidden="true"></span>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-soft border border-accent/20 text-xs font-medium text-accent">
+                      {study.role}
+                    </span>
+                  </div>
+
+                  <h3 class="font-serif text-2xl sm:text-[1.65rem] font-bold text-ink leading-snug">
+                    {study.title}
+                  </h3>
+
+                  <p class="mt-3.5 text-[15px] text-ink-muted leading-[1.8]">
+                    {study.description}
+                  </p>
+
+                  <div class="mt-5 flex flex-wrap gap-2">
+                    {study.tags.map((tag) => (
+                      <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-paper-warm border border-line text-ink-muted">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div class="lg:border-l lg:border-line lg:pl-8 flex flex-col justify-between h-full">
+                  <div>
+                    <div class="font-mono text-[11px] text-ink-subtle tracking-wider uppercase mb-3.5">
+                      Engineering Highlights
+                    </div>
+                    <ul class="space-y-2.5">
+                      {study.highlights.map((highlight) => (
+                        <li class="flex items-start gap-2.5 text-sm text-ink leading-relaxed">
+                          <span
+                            class="mt-2 w-1.5 h-1.5 rounded-[1px] bg-accent shrink-0"
+                            aria-hidden="true"
+                          ></span>
+                          <span>{highlight}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {study.links && study.links.length > 0 && (
+                    <div class="mt-6 pt-4 border-t border-line flex flex-wrap items-center gap-x-5 gap-y-2">
+                      {study.links.map((link) => {
+                        const ext = isExternalUrl(link.url);
+                        return (
+                          <a
+                            href={link.url}
+                            target={ext ? '_blank' : undefined}
+                            rel={ext ? 'noopener noreferrer' : undefined}
+                            class="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover transition-colors"
+                          >
+                            <span>{link.label}</span>
+                            <span aria-hidden="true">{ext ? '↗' : '→'}</span>
+                          </a>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Engineering Principles & Writing -->
+    <section id="writing" class="py-16 sm:py-20 bg-paper-warm/50 border-b border-line scroll-mt-16">
+      <div class="max-w-7xl mx-auto px-5 sm:px-8">
+        <div class="max-w-2xl mb-10 sm:mb-12">
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+            <span>05</span>
+            <span aria-hidden="true">·</span>
+            <span>PRINCIPLES &amp; WRITING</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            Engineering principles &amp; public track record
+          </h2>
+          <p class="mt-3.5 text-[15px] sm:text-base text-ink-muted leading-relaxed">
+            How I think about AI software delivery—plus direct links to my English open-source work and long-running Chinese engineering archive.
+          </p>
+        </div>
+
+        <!-- 5 crisp engineering principles -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-7 gap-y-8 mb-14 sm:mb-16">
+          {principlesEn.map((item) => (
+            <div class="pt-4 border-t-2 border-ink/15 hover:border-accent transition-colors">
+              <span class="font-mono text-xs text-accent font-medium">{item.index}</span>
+              <h3 class="font-serif text-base font-bold text-ink mt-2 leading-snug">
+                {item.title}
+              </h3>
+              <p class="mt-2.5 text-sm text-ink-muted leading-[1.75]">
+                {item.description}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <!-- Dual credibility cards -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+          <!-- Left: English Writing & Open Source -->
+          <div class="bg-paper-card border border-line rounded-2xl p-6 sm:p-7 flex flex-col">
+            <div class="flex items-baseline justify-between gap-3 pb-4 border-b border-line">
+              <div>
+                <h3 class="font-serif text-xl font-bold text-ink">English Writing &amp; Open Source</h3>
+                <p class="text-xs text-ink-subtle mt-1">Articles, MCP templates, and production scraping tools</p>
+              </div>
+              <a
+                href={profileEn.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-xs font-medium text-accent hover:text-accent-hover transition-colors shrink-0"
+              >
+                GitHub ↗
+              </a>
+            </div>
+
+            <ul class="divide-y divide-line flex-1">
+              {englishResources.map((res) => (
+                <li>
+                  <a
+                    href={res.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group block py-4 hover:bg-paper/60 -mx-2 px-2 rounded-lg transition-colors"
+                  >
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                      <div class="flex items-center gap-2 min-w-0">
+                        <span class="font-serif text-[15.5px] font-bold text-ink group-hover:text-accent transition-colors truncate">
+                          {res.label}
+                        </span>
+                        <span class="font-mono text-[11px] text-accent/90 bg-accent-soft border border-accent/20 px-1.5 py-0.5 rounded leading-none shrink-0">
+                          {res.meta}
+                        </span>
+                      </div>
+                      <span class="text-xs text-ink-subtle group-hover:text-accent transition-colors shrink-0">
+                        Open ↗
+                      </span>
+                    </div>
+                    <p class="text-sm text-ink-muted leading-relaxed">
+                      {res.description}
+                    </p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <!-- Right: Long-Term Track Record (Chinese Knowledge Base) -->
+          <div class="bg-paper-card border border-line rounded-2xl p-6 sm:p-7 flex flex-col justify-between">
+            <div>
+              <div class="flex items-baseline justify-between gap-3 pb-4 border-b border-line">
+                <div>
+                  <h3 class="font-serif text-xl font-bold text-ink">Long-Term Track Record</h3>
+                  <p class="text-xs text-ink-subtle mt-1">Chinese technical knowledge base built in public</p>
+                </div>
+                <span class="font-mono text-[11px] text-ink-subtle bg-paper-warm border border-line px-2 py-0.5 rounded shrink-0">
+                  Since {sinceYear}
+                </span>
+              </div>
+
+              <div class="mt-5 flex items-baseline gap-3">
+                <span class="font-serif text-4xl font-bold text-accent tabular-nums">
+                  {totalLabel}
+                </span>
+                <span class="text-sm text-ink-muted">
+                  technical essays since {sinceYear} across four engineering domains
+                </span>
+              </div>
+
+              <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                {archiveData.domainStats.map((domain) => {
+                  const meta = domainLabelsEn[domain.id] ?? {
+                    title: domain.title,
+                    keywords: domain.keywords,
+                  };
+                  return (
+                    <a
+                      href={domain.url}
+                      class="group rounded-xl border border-line bg-paper/70 hover:bg-paper hover:border-accent/45 p-4 transition-colors"
+                    >
+                      <div class="flex items-baseline justify-between gap-2">
+                        <span class="font-serif text-sm font-bold text-ink group-hover:text-accent transition-colors">
+                          {meta.title}
+                        </span>
+                        <span class="font-mono text-xs font-medium text-accent tabular-nums shrink-0">
+                          {domain.count}
+                        </span>
+                      </div>
+                      <p class="mt-1.5 font-mono text-[10.5px] text-ink-subtle leading-relaxed">
+                        {meta.keywords}
+                      </p>
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs">
+              <a
+                href={profileEn.archiveUrl}
+                class="inline-flex items-center gap-1 font-medium text-accent hover:text-accent-hover transition-colors"
+              >
+                <span>Browse Full Archive (CN)</span>
+                <span aria-hidden="true">→</span>
+              </a>
+              <a
+                href="/"
+                data-lang-switch="zh"
+                class="inline-flex items-center gap-1 font-medium text-ink-muted hover:text-accent transition-colors"
+              >
+                <span>阅读中文主页</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Section 5: Contact & First Message -->
+  <footer id="contact" class="pt-16 sm:pt-20 pb-10 scroll-mt-16">
+    <div class="max-w-7xl mx-auto px-5 sm:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] gap-10 lg:gap-12 items-start">
+        <!-- Left: Email & channels -->
+        <div>
+          <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+            <span>06</span>
+            <span aria-hidden="true">·</span>
+            <span>CONTACT</span>
+          </div>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+            Send a note and let&apos;s talk through your bottleneck
+          </h2>
+          <p class="mt-4 text-[15px] text-ink-muted leading-relaxed max-w-lg">
+            Whether you need an AI product architecture sprint, a custom Apify Actor or data pipeline, or a candid technical review, email is the fastest way to reach me.
+          </p>
+
+          <div class="mt-7 bg-paper-card border border-line rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="min-w-0">
+              <div class="font-mono text-[11px] text-ink-subtle tracking-wider uppercase mb-1">
+                Email · Preferred Channel
+              </div>
+              <a
+                href={`mailto:${profileEn.email}`}
+                class="font-mono text-base sm:text-lg font-medium text-ink hover:text-accent transition-colors break-all"
+              >
+                {profileEn.email}
+              </a>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button
+                id="copy-email-btn-en"
+                type="button"
+                data-email={profileEn.email}
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent-soft border border-accent/25 text-accent hover:bg-accent hover:text-white text-xs font-medium transition-colors cursor-pointer"
+              >
+                <span id="copy-email-label-en">Copy Email</span>
+              </button>
+              <a
+                href={`mailto:${profileEn.email}`}
+                class="inline-flex items-center px-3.5 py-2 rounded-lg border border-line-strong text-ink hover:border-accent hover:text-accent text-xs font-medium transition-colors"
+              >
+                Send Email →
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            {contactChannelsEn.map((ch) => (
+              <a
+                href={ch.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group bg-paper-card border border-line rounded-xl p-4 hover:border-accent/45 transition-colors"
+              >
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-serif text-sm font-bold text-ink group-hover:text-accent transition-colors">
+                    {ch.label}
+                  </span>
+                  <span class="text-xs text-ink-subtle group-hover:text-accent transition-colors" aria-hidden="true">
+                    ↗
+                  </span>
+                </div>
+                <div class="font-mono text-[11px] text-accent/90 mt-1">{ch.handle}</div>
+                <p class="text-xs text-ink-subtle mt-1.5 leading-snug">{ch.note}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <!-- Right: First Message Template -->
+        <div class="bg-paper-card border border-line rounded-2xl p-6 sm:p-8 shadow-card">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
+            <h3 class="font-serif text-xl font-bold text-ink">First Message Template</h3>
+            <span class="font-mono text-[11px] text-ink-subtle bg-paper-warm border border-line px-2.5 py-1 rounded-full shrink-0">
+              Usually replies within 24h
+            </span>
+          </div>
+
+          <p class="mt-4 text-sm text-ink-muted leading-relaxed">
+            No formal brief required. Just share these three lines so our first reply can get straight to specifics:
+          </p>
+
+          <ol class="mt-5 space-y-4">
+            {contactTemplatePromptsEn.map((item) => (
+              <li class="flex items-start gap-3.5">
+                <span class="font-mono text-xs font-medium text-accent bg-accent-soft border border-accent/20 w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+                  {item.step}
+                </span>
+                <div>
+                  <div class="text-sm font-semibold text-ink">{item.title}</div>
+                  <div class="text-xs sm:text-[13px] text-ink-muted mt-1 leading-relaxed">
+                    {item.hint}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div class="mt-6 pt-4 border-t border-line flex items-center justify-between gap-3 text-xs text-ink-subtle">
+            <span>Prefer to read more before reaching out?</span>
+            <a href="#cases" class="text-accent hover:text-accent-hover font-medium shrink-0">
+              Selected Work ↑
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="mt-14 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-subtle">
+        <div class="font-mono">
+          © 2018-{currentYear} Xuanyuan Li · AI Product Architect
+        </div>
+        <div class="flex flex-wrap items-center gap-5">
+          <a href="/" data-lang-switch="zh" class="hover:text-accent transition-colors">
+            中文主页
+          </a>
+          <a href={profileEn.archiveUrl} class="hover:text-accent transition-colors">
+            Archive (CN)
+          </a>
+          <a href={profileEn.github} target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">
+            GitHub
+          </a>
+          <a href={profileEn.apify} target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">
+            Apify Store
+          </a>
+          <a href={profileEn.devto} target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">
+            Dev.to
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const copyBtn = document.getElementById('copy-email-btn-en');
+    const copyLabel = document.getElementById('copy-email-label-en');
+    let resetTimer: number | undefined;
+
+    copyBtn?.addEventListener('click', async () => {
+      const email = copyBtn.getAttribute('data-email');
+      if (!email || !copyLabel) return;
+
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(email);
+        copied = true;
+      } catch {
+        const input = document.createElement('textarea');
+        input.value = email;
+        input.style.position = 'fixed';
+        input.style.opacity = '0';
+        document.body.appendChild(input);
+        input.select();
+        try {
+          copied = document.execCommand('copy');
+        } finally {
+          document.body.removeChild(input);
+        }
+      }
+
+      if (copied) {
+        copyLabel.textContent = 'Copied!';
+        if (resetTimer) window.clearTimeout(resetTimer);
+        resetTimer = window.setTimeout(() => {
+          copyLabel.textContent = 'Copy Email';
+        }, 2000);
+      }
+    });
+  </script>
+</BaseLayout>

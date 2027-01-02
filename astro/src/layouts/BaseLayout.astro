@@ -4,25 +4,69 @@ import '@/styles/globals.css';
 interface Props {
   title?: string;
   description?: string;
+  keywords?: string;
+  lang?: 'zh-CN' | 'en';
+  enableAutoLangRedirect?: boolean;
+  canonicalPair?: boolean;
 }
 
 const {
   title = '轩辕李 | AI 产品架构顾问',
   description = '轩辕李的个人主页：AI 产品架构顾问，懂技术、懂产品、懂运维，帮助团队与独立创业者把 AI 想法做成架构清晰、成本可控、跑得稳的真实产品。',
+  keywords = '轩辕李,AI产品架构顾问,AI工程化,全栈架构师,数据抓取,数据管道,Apify,MCP,技术顾问',
+  lang = 'zh-CN',
+  enableAutoLangRedirect = false,
+  canonicalPair = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html lang={lang}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content={description} />
-    <meta
-      name="keywords"
-      content="轩辕李,AI产品架构顾问,AI工程化,全栈架构师,数据抓取,数据管道,Apify,MCP,技术顾问"
-    />
+    <meta name="keywords" content={keywords} />
     <meta name="theme-color" content="#FAF8F4" />
+    {canonicalPair && (
+      <>
+        <link rel="alternate" hreflang="zh-CN" href="https://xuanyuanli.cn/" />
+        <link rel="alternate" hreflang="en" href="https://xuanyuanli.cn/en/" />
+        <link rel="alternate" hreflang="x-default" href="https://xuanyuanli.cn/" />
+      </>
+    )}
+    {enableAutoLangRedirect && (
+      <script is:inline>
+        (function () {
+          try {
+            var ua = navigator.userAgent || '';
+            if (/bot|crawl|spider|slurp|baiduspider|googlebot|bingbot|yandex|duckduckbot/i.test(ua)) return;
+            var pref = null;
+            try {
+              pref = localStorage.getItem('site-lang-pref');
+            } catch (e) {}
+            if (pref === 'zh') return;
+            if (pref === 'en') {
+              window.location.replace('/en/' + window.location.hash);
+              return;
+            }
+            var langs = Array.isArray(navigator.languages) && navigator.languages.length
+              ? navigator.languages
+              : (navigator.language ? [navigator.language] : []);
+            var primary = '';
+            for (var i = 0; i < langs.length; i++) {
+              if (typeof langs[i] === 'string' && langs[i].trim()) {
+                primary = langs[i].trim().toLowerCase();
+                break;
+              }
+            }
+            if (primary && !/^zh/i.test(primary)) {
+              window.location.replace('/en/' + window.location.hash);
+            }
+          } catch (e) {}
+        })();
+      </script>
+    )}
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <title>{title}</title>
   </head>
@@ -59,7 +103,20 @@ const {
       document.addEventListener(
         'click',
         (e: MouseEvent) => {
-          const el = (e.target as HTMLElement | null)?.closest('a');
+          const target = e.target as HTMLElement | null;
+          const langLink = target?.closest('a[data-lang-switch]');
+          if (langLink) {
+            const targetLang = langLink.getAttribute('data-lang-switch');
+            if (targetLang === 'zh' || targetLang === 'en') {
+              try {
+                localStorage.setItem('site-lang-pref', targetLang);
+              } catch {
+                /* ignore */
+              }
+            }
+          }
+
+          const el = target?.closest('a');
           if (!el) return;
           const href = el.getAttribute('href');
           if (!href) return;
