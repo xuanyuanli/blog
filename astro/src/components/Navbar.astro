@@ -1,0 +1,100 @@
+---
+import { navItems, profile } from '@/content/site';
+---
+
+<header class="sticky top-0 z-50 bg-paper/92 backdrop-blur-md border-b border-line">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+    <!-- 品牌印记 -->
+    <a href="/" class="flex items-center gap-2.5 group shrink-0">
+      <span
+        class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-accent text-white font-serif text-sm font-bold tracking-tight transition-transform duration-200 group-hover:scale-105"
+        aria-hidden="true"
+      >
+        李
+      </span>
+      <span class="font-serif text-lg font-bold tracking-wide text-ink group-hover:text-accent transition-colors">
+        {profile.name}
+      </span>
+      <span class="hidden xl:inline-block h-3.5 w-px bg-line-strong mx-1" aria-hidden="true"></span>
+      <span class="hidden xl:inline-block text-xs text-ink-subtle tracking-wider">
+        {profile.tagline}
+      </span>
+    </a>
+
+    <!-- 桌面端导航 -->
+    <nav class="hidden md:flex items-center gap-5 lg:gap-7" aria-label="主导航">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="group inline-flex items-baseline gap-1.5 text-sm text-ink-muted hover:text-ink transition-colors whitespace-nowrap"
+        >
+          <span class="font-serif text-xs text-accent/85 group-hover:text-accent transition-colors">
+            {item.index}
+          </span>
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </nav>
+
+    <!-- 移动端菜单按钮 -->
+    <button
+      id="mobile-menu-toggle"
+      type="button"
+      class="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-lg border border-line text-ink hover:border-accent/50 hover:text-accent transition-colors"
+      aria-label="展开导航菜单"
+      aria-expanded="false"
+      aria-controls="mobile-menu-panel"
+    >
+      <svg id="menu-icon-open" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+      <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12" />
+      </svg>
+    </button>
+  </div>
+
+  <!-- 移动端展开菜单 -->
+  <nav
+    id="mobile-menu-panel"
+    class="hidden md:hidden border-t border-line bg-paper"
+    aria-label="移动端导航"
+  >
+    <div class="max-w-7xl mx-auto px-5 py-3 grid grid-cols-2 gap-1.5">
+      {navItems.map((item) => (
+        <a
+          href={item.href}
+          class="flex items-baseline gap-2 px-3 py-2.5 rounded-lg text-sm text-ink-muted hover:text-ink hover:bg-paper-warm transition-colors"
+        >
+          <span class="font-serif text-xs text-accent">{item.index}</span>
+          <span>{item.label}</span>
+        </a>
+      ))}
+    </div>
+  </nav>
+</header>
+
+<script>
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  const panel = document.getElementById('mobile-menu-panel');
+  const iconOpen = document.getElementById('menu-icon-open');
+  const iconClose = document.getElementById('menu-icon-close');
+
+  function setMenuOpen(open: boolean) {
+    if (!toggleBtn || !panel || !iconOpen || !iconClose) return;
+    panel.classList.toggle('hidden', !open);
+    iconOpen.classList.toggle('hidden', open);
+    iconClose.classList.toggle('hidden', !open);
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    toggleBtn.setAttribute('aria-label', open ? '收起导航菜单' : '展开导航菜单');
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!isExpanded);
+  });
+
+  panel?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+</script>

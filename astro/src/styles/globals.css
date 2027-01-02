@@ -2,32 +2,64 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #111118;
-  --text-primary: #e4e4e7;
-  --text-secondary: #a1a1aa;
-  --accent-start: #6366f1;
-  --accent-end: #8b5cf6;
-  --border-color: rgba(255, 255, 255, 0.1);
-  --card-bg: rgba(255, 255, 255, 0.05);
-  --font-geist-sans: 'Geist', system-ui, sans-serif;
-  --font-geist-mono: 'Geist Mono', monospace;
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/GeistVF.woff') format('woff');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-* {
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMonoVF.woff') format('woff');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-primary: #FAF8F4;
+  --bg-secondary: #F3EFE7;
+  --bg-card: #FFFFFF;
+  --border-color: #E6DFD3;
+  --border-strong: #D6CCB9;
+  --text-primary: #1C1917;
+  --text-secondary: #57534E;
+  --text-subtle: #78716C;
+  --accent: #D95B26;
+  --accent-hover: #B84718;
+  --accent-soft: #FFF2EB;
+  --font-geist-sans: 'Geist', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-geist-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+html {
   scroll-behavior: smooth;
+  scroll-padding-top: 4.5rem;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
 }
 
 body {
   color: var(--text-primary);
-  background: var(--bg-primary);
-  cursor: default;
+  background-color: var(--bg-primary);
+  background-image:
+    radial-gradient(circle at 12% 0%, rgba(217, 91, 38, 0.04), transparent 36%),
+    radial-gradient(circle at 90% 10%, rgba(214, 204, 185, 0.25), transparent 34%);
+  font-feature-settings: "kern" 1, "liga" 1;
+  text-rendering: optimizeLegibility;
 }
 
-/* 自定义滚动条 */
+::selection {
+  background: var(--accent-soft);
+  color: var(--accent-hover);
+}
+
+/* 自定义细滚动条 */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -35,40 +67,35 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 3px;
+  background: var(--border-strong);
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: var(--text-subtle);
 }
 
-/* 渐变文字工具类 */
+/* 编辑部章节标签工具样式 */
 @layer utilities {
-  .text-gradient {
-    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .bg-gradient {
-    background: linear-gradient(135deg, var(--accent-start), var(--accent-end));
-  }
-
-  .border-gradient {
-    border-image: linear-gradient(135deg, var(--accent-start), var(--accent-end)) 1;
+  .editorial-divider {
+    border-color: var(--border-color);
   }
 }
 
-/* Markdown 正文样式 */
+/* 浅色纸媒 Markdown 正文样式 */
 .markdown-body {
   color: var(--text-secondary);
-  line-height: 1.8;
+  font-size: 1.0625rem;
+  line-height: 1.9;
+  letter-spacing: 0.01em;
+}
+
+.markdown-body > :first-child {
+  margin-top: 0;
 }
 
 .markdown-body p {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
 }
 
 .markdown-body h1,
@@ -76,13 +103,17 @@ body {
 .markdown-body h3,
 .markdown-body h4 {
   color: var(--text-primary);
-  margin-top: 2rem;
-  margin-bottom: 1rem;
-  font-weight: 600;
+  font-family: "Noto Serif SC", "Songti SC", "STSong", "SimSun", Georgia, serif;
+  margin-top: 2.25rem;
+  margin-bottom: 0.9rem;
+  font-weight: 700;
+  line-height: 1.4;
 }
 
 .markdown-body h2 {
   font-size: 1.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .markdown-body h3 {
@@ -91,12 +122,24 @@ body {
 
 .markdown-body ul,
 .markdown-body ol {
-  margin-bottom: 1rem;
+  margin-bottom: 1.25rem;
   padding-left: 1.5rem;
+}
+
+.markdown-body ul {
+  list-style-type: disc;
+}
+
+.markdown-body ol {
+  list-style-type: decimal;
 }
 
 .markdown-body li {
   margin-bottom: 0.5rem;
+}
+
+.markdown-body li::marker {
+  color: var(--accent);
 }
 
 .markdown-body strong {
@@ -105,39 +148,83 @@ body {
 }
 
 .markdown-body code {
-  background: rgba(255, 255, 255, 0.08);
-  padding: 0.15rem 0.4rem;
+  background: var(--bg-secondary);
+  color: #9A3412;
+  border: 1px solid var(--border-color);
+  padding: 0.12rem 0.38rem;
   border-radius: 4px;
-  font-size: 0.9em;
-  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.88em;
+  font-family: var(--font-geist-mono);
 }
 
 .markdown-body pre {
-  background: rgba(255, 255, 255, 0.05);
-  padding: 1rem;
-  border-radius: 8px;
+  background: #221E1A;
+  color: #F5F0E6;
+  padding: 1.1rem 1.25rem;
+  border-radius: 10px;
+  border: 1px solid #352F29;
   overflow-x: auto;
-  margin-bottom: 1rem;
+  margin: 1.5rem 0;
+  font-size: 0.875rem;
+  line-height: 1.65;
 }
 
 .markdown-body pre code {
   background: transparent;
+  color: inherit;
+  border: 0;
   padding: 0;
+  font-size: inherit;
 }
 
 .markdown-body blockquote {
-  border-left: 3px solid var(--accent-start);
-  padding-left: 1rem;
-  margin-left: 0;
-  margin-bottom: 1rem;
-  color: var(--text-secondary);
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 0.85rem 1.2rem;
+  margin: 1.5rem 0;
+  border-radius: 0 8px 8px 0;
+  color: var(--text-primary);
+}
+
+.markdown-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-body hr {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin: 2rem 0;
 }
 
 .markdown-body a {
-  color: var(--accent-start);
-  text-decoration: none;
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-color: rgba(217, 91, 38, 0.35);
+  text-underline-offset: 3px;
+  transition: color 0.2s ease, text-decoration-color 0.2s ease;
 }
 
 .markdown-body a:hover {
-  text-decoration: underline;
+  color: var(--accent-hover);
+  text-decoration-color: var(--accent-hover);
+}
+
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9375rem;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--border-color);
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+}
+
+.markdown-body th {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
 }

@@ -1,0 +1,190 @@
+---
+import { profile } from '@/content/site';
+import type { UpdateItem, UpdateSource } from '@/lib/types';
+
+interface Props {
+  updates: UpdateItem[];
+  totalCount: number;
+  sinceYear: number;
+}
+
+const { updates, totalCount, sinceYear } = Astro.props;
+
+const sourceMeta: Record<UpdateSource, { label: string; className: string }> = {
+  dynamic: {
+    label: '动态',
+    className: 'bg-accent-soft text-accent border-accent/20',
+  },
+  thought: {
+    label: '思考',
+    className: 'bg-paper-warm text-ink-muted border-line-strong/80',
+  },
+  archive: {
+    label: '知识库',
+    className: 'bg-[#F0F4F1] text-[#355C45] border-[#D3E0D6]',
+  },
+};
+
+function formatShortDate(date: string): string {
+  const parts = date.split('-');
+  if (parts.length === 3) {
+    return `${parts[1]}.${parts[2]}`;
+  }
+  return date;
+}
+---
+
+<section id="about" class="border-b border-line">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8 pt-9 pb-12 lg:pt-12 lg:pb-16">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1.18fr)_minmax(240px,0.78fr)_minmax(0,1fr)] gap-9 lg:gap-8 xl:gap-11 items-start">
+      <!-- 左栏：定位宣言与行动入口 -->
+      <div class="flex flex-col justify-center">
+        <div class="inline-flex items-center gap-3 text-xs sm:text-sm text-ink-muted tracking-wider mb-5">
+          <span class="w-8 h-px bg-accent" aria-hidden="true"></span>
+          <span>{profile.eyebrow}</span>
+        </div>
+
+        <h1 class="font-serif text-[2.45rem] sm:text-5xl xl:text-[3.35rem] font-bold text-accent leading-[1.14] tracking-[-0.02em]">
+          {profile.tagline}
+        </h1>
+
+        <p class="font-serif text-xl sm:text-[1.45rem] font-semibold text-ink mt-4 leading-snug">
+          {profile.heroSubtitle}
+        </p>
+
+        <!-- 两行韵律宣言 -->
+        <div class="mt-6 pl-4 border-l-2 border-accent/60 space-y-1.5">
+          {profile.mantraLines.map((line) => (
+            <p class="font-serif text-[1.05rem] sm:text-lg text-ink tracking-[0.08em] font-medium">
+              {line}
+            </p>
+          ))}
+        </div>
+
+        <p class="mt-6 text-[15px] leading-[1.85] text-ink-muted max-w-xl">
+          {profile.bio}
+        </p>
+
+        <!-- 行动按钮 -->
+        <div class="mt-8 flex flex-wrap items-center gap-3.5">
+          <a
+            href="#collaborate"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-hover text-white text-sm font-medium transition-colors shadow-sm"
+          >
+            <span>与我合作</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="#knowledge-base"
+            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-paper-card border border-line-strong hover:border-accent/60 hover:text-accent text-ink text-sm font-medium transition-colors"
+          >
+            <span>看我的来路</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- 中栏：暖白编辑部肖像相框 -->
+      <div class="flex flex-col items-center lg:pt-2">
+        <figure class="w-full max-w-[290px] bg-paper-card border border-line rounded-2xl p-2.5 shadow-editorial">
+          <div class="relative aspect-square rounded-xl overflow-hidden bg-[#F7F5F0]">
+            <img
+              src={profile.avatar}
+              alt={`${profile.name}头像`}
+              width="460"
+              height="460"
+              class="w-full h-full object-cover object-top"
+              loading="eager"
+              decoding="async"
+            />
+            <div
+              class="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white/70 via-white/20 to-transparent"
+              aria-hidden="true"
+            ></div>
+          </div>
+          <figcaption class="px-2 pt-3.5 pb-1.5 text-center">
+            <div class="font-serif text-base font-bold text-ink tracking-wide">
+              {profile.name}
+            </div>
+            <div class="text-xs text-ink-muted mt-1">
+              {profile.avatarRole}
+            </div>
+            <div class="mt-2.5 pt-2.5 border-t border-line font-mono text-[11px] text-ink-subtle tracking-wide">
+              {sinceYear} 至今 · {totalCount > 0 ? `${totalCount}+` : '200+'} 篇沉淀
+            </div>
+          </figcaption>
+        </figure>
+      </div>
+
+      <!-- 右栏：最新动态（双源自动聚合） -->
+      <aside
+        id="updates"
+        class="bg-paper-card border border-line rounded-2xl p-5 sm:p-6 shadow-card scroll-mt-20"
+        aria-labelledby="updates-heading"
+      >
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
+          <h2 id="updates-heading" class="font-serif text-xl font-bold text-ink">
+            最新动态
+          </h2>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-accent-soft border border-accent/20 text-xs font-medium text-accent shrink-0">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+            <span>{profile.statusBadge}</span>
+          </span>
+        </div>
+
+        <ul class="divide-y divide-line">
+          {updates.map((item) => {
+            const meta = sourceMeta[item.source];
+            return (
+              <li>
+                <a
+                  href={item.url}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
+                  class="group block py-3.5 hover:bg-paper/70 -mx-2 px-2 rounded-lg transition-colors"
+                >
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <time
+                        datetime={item.date}
+                        class="font-mono text-xs text-ink-subtle tabular-nums shrink-0"
+                        title={item.date}
+                      >
+                        {formatShortDate(item.date)}
+                      </time>
+                      <span
+                        class={`inline-flex items-center px-1.5 py-0.5 rounded border text-[11px] leading-none font-medium shrink-0 ${meta.className}`}
+                      >
+                        {meta.label}
+                      </span>
+                    </div>
+                    <span class="text-[11px] text-ink-subtle group-hover:text-accent transition-colors shrink-0">
+                      看详情 →
+                    </span>
+                  </div>
+                  <p class="text-[14px] leading-snug text-ink font-medium group-hover:text-accent transition-colors line-clamp-2">
+                    {item.title}
+                  </p>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+
+        <div class="mt-3 pt-3.5 border-t border-line flex items-center justify-between gap-3 text-xs">
+          <a
+            href="/thoughts"
+            class="text-ink-muted hover:text-accent font-medium transition-colors"
+          >
+            全部思考 →
+          </a>
+          <a
+            href={profile.archiveUrl}
+            class="text-ink-muted hover:text-accent font-medium transition-colors"
+          >
+            技术知识库 →
+          </a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>

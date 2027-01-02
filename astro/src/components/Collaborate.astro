@@ -1,0 +1,80 @@
+---
+import { collaborations, collaborationPrinciples } from '@/content/site';
+---
+
+<section id="collaborate" class="py-16 sm:py-20 border-b border-line scroll-mt-16">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <!-- 章节头部 -->
+    <div class="max-w-2xl mb-10 sm:mb-12">
+      <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+        <span class="font-serif">三</span>
+        <span aria-hidden="true">·</span>
+        <span>与我合作</span>
+      </div>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+        把自己作为一个可协作接口
+      </h2>
+      <p class="mt-3.5 text-[15px] sm:text-base text-ink-muted leading-relaxed">
+        如果你正在把 AI 想法推向真实生产环境，或者被复杂数据管道与遗留系统演进卡住，以下是 4 种清晰、轻盈、可预期结果的合作方式。
+      </p>
+    </div>
+
+    <!-- 2×2 合作方式网格 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {collaborations.map((item) => (
+        <article class="bg-paper-card border border-line rounded-2xl p-6 sm:p-7 hover:border-accent/45 hover:shadow-card transition-all duration-200 flex flex-col">
+          <div class="flex items-start justify-between gap-4 pb-4 border-b border-line">
+            <h3 class="font-serif text-xl sm:text-[1.35rem] font-bold text-ink leading-snug">
+              {item.title}
+            </h3>
+            <span class="font-mono text-xs font-medium text-accent bg-accent-soft border border-accent/20 px-2 py-0.5 rounded shrink-0">
+              {item.index}
+            </span>
+          </div>
+
+          <dl class="mt-5 space-y-3.5 text-sm leading-relaxed flex-1">
+            <div>
+              <dt class="inline-block font-mono text-[11px] text-ink-subtle tracking-wider mr-2">
+                [痛点]
+              </dt>
+              <dd class="inline text-ink-muted">{item.painPoint}</dd>
+            </div>
+            <div>
+              <dt class="inline-block font-mono text-[11px] text-ink-subtle tracking-wider mr-2">
+                [方式]
+              </dt>
+              <dd class="inline text-ink-muted">{item.engagement}</dd>
+            </div>
+            <div>
+              <dt class="inline-block font-mono text-[11px] text-accent tracking-wider mr-2">
+                [交付]
+              </dt>
+              <dd class="inline text-ink font-medium">{item.deliverables}</dd>
+            </div>
+          </dl>
+
+          <div class="mt-5 pt-4 border-t border-line/80 text-xs text-ink-subtle">
+            <span class="text-ink-muted font-medium">适合谁：</span>
+            {item.audience}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <!-- 协作原则与边界 -->
+    <div class="mt-8 bg-paper-warm/80 border border-line rounded-2xl p-6 sm:p-7">
+      <div class="flex items-center gap-2.5 mb-5">
+        <span class="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        <h3 class="font-serif text-base font-bold text-ink">协作原则与边界</h3>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {collaborationPrinciples.map((principle) => (
+          <div>
+            <h4 class="text-sm font-semibold text-ink mb-1.5">{principle.title}</h4>
+            <p class="text-sm text-ink-muted leading-relaxed">{principle.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

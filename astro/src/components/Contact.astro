@@ -1,0 +1,192 @@
+---
+import { profile, contactTemplatePrompts } from '@/content/site';
+
+const currentYear = new Date().getFullYear();
+
+const channels = [
+  {
+    label: 'GitHub',
+    handle: '@xuanyuanli',
+    url: profile.github,
+    note: '开源工具、MCP 模板与代码仓库',
+  },
+  {
+    label: 'Apify Store',
+    handle: 'xuanyuan_labs',
+    url: profile.apify,
+    note: '商业化公共数据监控 Actor 套件',
+  },
+  {
+    label: 'Dev.to',
+    handle: '@xuanyuanli',
+    url: profile.devto,
+    note: '英文技术实战与工程手记',
+  },
+];
+---
+
+<footer id="contact" class="pt-16 sm:pt-20 pb-10 scroll-mt-16">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] gap-10 lg:gap-12 items-start">
+      <!-- 左：联系渠道 -->
+      <div>
+        <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+          <span class="font-serif">六</span>
+          <span aria-hidden="true">·</span>
+          <span>联系我</span>
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+          发封邮件，像朋友一样聊聊你的问题
+        </h2>
+        <p class="mt-4 text-[15px] text-ink-muted leading-relaxed max-w-lg">
+          无论是 AI 产品架构咨询、数据管道交付、团队工程化交流，还是单纯看到某篇文章想探讨两句，都欢迎直接写信给我。
+        </p>
+
+        <!-- 邮箱高亮卡（支持一键复制 + mailto） -->
+        <div class="mt-7 bg-paper-card border border-line rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="min-w-0">
+            <div class="font-mono text-[11px] text-ink-subtle tracking-wider mb-1">
+              电子邮箱 · 推荐首选
+            </div>
+            <a
+              href={`mailto:${profile.email}`}
+              class="font-mono text-base sm:text-lg font-medium text-ink hover:text-accent transition-colors break-all"
+            >
+              {profile.email}
+            </a>
+          </div>
+          <div class="flex items-center gap-2.5 shrink-0">
+            <button
+              id="copy-email-btn"
+              type="button"
+              data-email={profile.email}
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-accent-soft border border-accent/25 text-accent hover:bg-accent hover:text-white text-xs font-medium transition-colors cursor-pointer"
+            >
+              <span id="copy-email-label">复制邮箱</span>
+            </button>
+            <a
+              href={`mailto:${profile.email}`}
+              class="inline-flex items-center px-3.5 py-2 rounded-lg border border-line-strong text-ink hover:border-accent hover:text-accent text-xs font-medium transition-colors"
+            >
+              发邮件 →
+            </a>
+          </div>
+        </div>
+
+        <!-- 其他公开渠道 -->
+        <div class="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          {channels.map((ch) => (
+            <a
+              href={ch.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group bg-paper-card border border-line rounded-xl p-4 hover:border-accent/45 transition-colors"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-serif text-sm font-bold text-ink group-hover:text-accent transition-colors">
+                  {ch.label}
+                </span>
+                <span class="text-xs text-ink-subtle group-hover:text-accent transition-colors" aria-hidden="true">
+                  ↗
+                </span>
+              </div>
+              <div class="font-mono text-[11px] text-accent/90 mt-1">{ch.handle}</div>
+              <p class="text-xs text-ink-subtle mt-1.5 leading-snug">{ch.note}</p>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <!-- 右：来信参考模板 -->
+      <div class="bg-paper-card border border-line rounded-2xl p-6 sm:p-8 shadow-card">
+        <div class="flex items-center justify-between gap-3 pb-4 border-b border-line">
+          <h3 class="font-serif text-xl font-bold text-ink">来信参考模板</h3>
+          <span class="font-mono text-[11px] text-ink-subtle bg-paper-warm border border-line px-2.5 py-1 rounded-full">
+            通常 24 小时内回复
+          </span>
+        </div>
+
+        <p class="mt-4 text-sm text-ink-muted leading-relaxed">
+          不必写得很正式，只需要简单告诉我这 3 件事，我们就能在第一轮沟通里直奔重点：
+        </p>
+
+        <ol class="mt-5 space-y-4">
+          {contactTemplatePrompts.map((item) => (
+            <li class="flex items-start gap-3.5">
+              <span class="font-mono text-xs font-medium text-accent bg-accent-soft border border-accent/20 w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 mt-0.5">
+                {item.step}
+              </span>
+              <div>
+                <div class="text-sm font-semibold text-ink">{item.title}</div>
+                <div class="text-xs sm:text-[13px] text-ink-muted mt-1 leading-relaxed">
+                  {item.hint}
+                </div>
+              </div>
+            </li>
+          ))}
+        </ol>
+
+        <div class="mt-6 pt-4 border-t border-line flex items-center justify-between gap-3 text-xs text-ink-subtle">
+          <span>也可以先翻翻我的思考或技术文章，再决定是否联系。</span>
+          <a href="#writing" class="text-accent hover:text-accent-hover font-medium shrink-0">
+            回到精选 ↑
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 简洁编辑部页脚 -->
+    <div class="mt-14 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-subtle">
+      <div class="font-mono">
+        © 2018-{currentYear} {profile.name} · AI 产品架构顾问
+      </div>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="/thoughts" class="hover:text-accent transition-colors">思考碎片</a>
+        <a href={profile.archiveUrl} class="hover:text-accent transition-colors">技术知识库</a>
+        <a href={profile.github} target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">
+          GitHub
+        </a>
+        <a href={profile.apify} target="_blank" rel="noopener noreferrer" class="hover:text-accent transition-colors">
+          Apify Store
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const copyBtn = document.getElementById('copy-email-btn');
+  const copyLabel = document.getElementById('copy-email-label');
+  let resetTimer: number | undefined;
+
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.getAttribute('data-email');
+    if (!email || !copyLabel) return;
+
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(email);
+      copied = true;
+    } catch {
+      const input = document.createElement('textarea');
+      input.value = email;
+      input.style.position = 'fixed';
+      input.style.opacity = '0';
+      document.body.appendChild(input);
+      input.select();
+      try {
+        copied = document.execCommand('copy');
+      } finally {
+        document.body.removeChild(input);
+      }
+    }
+
+    if (copied) {
+      copyLabel.textContent = '已复制邮箱';
+      if (resetTimer) window.clearTimeout(resetTimer);
+      resetTimer = window.setTimeout(() => {
+        copyLabel.textContent = '复制邮箱';
+      }, 2000);
+    }
+  });
+</script>

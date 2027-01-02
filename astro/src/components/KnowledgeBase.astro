@@ -1,0 +1,103 @@
+---
+import { profile } from '@/content/site';
+import type { DomainStat } from '@/lib/types';
+
+interface Props {
+  totalCount: number;
+  sinceYear: number;
+  domainStats: DomainStat[];
+}
+
+const { totalCount, sinceYear, domainStats } = Astro.props;
+const currentYear = new Date().getFullYear();
+const spanYears = Math.max(1, currentYear - sinceYear);
+---
+
+<section id="knowledge-base" class="py-16 sm:py-20 bg-paper-warm/65 border-b border-line scroll-mt-16">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <!-- 叙事头部 + CTA -->
+    <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+      <div class="max-w-2xl">
+        <div class="font-mono text-xs text-accent tracking-wider mb-3">
+          MY ROOTS · 技术知识库
+        </div>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+          旧博客是我的来路，也是持续生长的工程底座
+        </h2>
+        <p class="mt-3.5 text-[15px] sm:text-base text-ink-muted leading-relaxed">
+          从 {sinceYear} 年起，我把后端、前端、架构演进、运维与安全实战一篇篇沉淀下来。主站负责讲述“我是谁、能怎么协作”，知识库继续留着“我是怎么一路做过来的”。
+        </p>
+      </div>
+      <a
+        href={profile.archiveUrl}
+        class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-ink hover:bg-accent text-white text-sm font-medium transition-colors shrink-0 self-start lg:self-auto"
+      >
+        <span>进入技术知识库</span>
+        <span aria-hidden="true">→</span>
+      </a>
+    </div>
+
+    <!-- 构建期真实统计横条 -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-px bg-line border border-line rounded-2xl overflow-hidden mb-8">
+      <div class="bg-paper-card px-5 py-5">
+        <div class="font-serif text-2xl sm:text-3xl font-bold text-accent tabular-nums">
+          {totalCount > 0 ? totalCount : '200+'}
+        </div>
+        <div class="text-xs text-ink-muted mt-1">篇系统沉淀文章</div>
+      </div>
+      <div class="bg-paper-card px-5 py-5">
+        <div class="font-serif text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+          {sinceYear}
+        </div>
+        <div class="text-xs text-ink-muted mt-1">年持续写作起点</div>
+      </div>
+      <div class="bg-paper-card px-5 py-5">
+        <div class="font-serif text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+          {spanYears}+ 年
+        </div>
+        <div class="text-xs text-ink-muted mt-1">全栈架构与运维跨度</div>
+      </div>
+      <div class="bg-paper-card px-5 py-5">
+        <div class="font-serif text-2xl sm:text-3xl font-bold text-ink tabular-nums">
+          {domainStats.length} 大域
+        </div>
+        <div class="text-xs text-ink-muted mt-1">架构 · 后端 · 前端 · 运维</div>
+      </div>
+    </div>
+
+    <!-- 4 大技术知识域直达卡片 -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      {domainStats.map((domain) => (
+        <a
+          href={domain.url}
+          class="group bg-paper-card border border-line rounded-2xl p-6 hover:border-accent/55 hover:shadow-card transition-all duration-200 flex flex-col"
+        >
+          <div class="flex items-baseline justify-between gap-2 mb-4">
+            <span class="font-mono text-xs text-ink-subtle">DOMAIN {domain.index}</span>
+            <span class="font-serif text-2xl font-bold text-accent tabular-nums leading-none">
+              {domain.count}
+              <span class="text-xs font-sans font-normal text-ink-subtle ml-1">篇</span>
+            </span>
+          </div>
+
+          <h3 class="font-serif text-lg font-bold text-ink group-hover:text-accent transition-colors leading-snug">
+            {domain.title}
+          </h3>
+
+          <p class="mt-2.5 text-xs font-mono text-ink-subtle leading-relaxed">
+            {domain.keywords}
+          </p>
+
+          <p class="mt-3 text-sm text-ink-muted leading-relaxed flex-1">
+            {domain.description}
+          </p>
+
+          <div class="mt-5 pt-3.5 border-t border-line text-xs font-medium text-ink-muted group-hover:text-accent transition-colors flex items-center justify-between">
+            <span>进入专题</span>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

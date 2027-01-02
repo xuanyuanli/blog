@@ -1,47 +1,119 @@
 ---
-import BaseLayout from '@/layouts/BaseLayout.astro';
-import Navbar from '@/components/Navbar';
 import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Navbar from '@/components/Navbar.astro';
+import { profile } from '@/content/site';
 
 export async function getStaticPaths() {
   const entries = await getCollection('thoughts');
-  return entries.map((entry) => ({
+  const sorted = entries.sort(
+    (a, b) => b.data.date.getTime() - a.data.date.getTime()
+  );
+
+  return sorted.map((entry, index) => ({
     params: { slug: entry.data.path || entry.slug },
-    props: { entry },
+    props: {
+      entry,
+      newer: index > 0 ? sorted[index - 1] : null,
+      older: index < sorted.length - 1 ? sorted[index + 1] : null,
+    },
   }));
 }
 
-const { entry } = Astro.props;
+const currentYear = new Date().getFullYear();
+const { entry, newer, older } = Astro.props;
 const title = entry.data.title;
 const date = entry.data.date.toISOString().slice(0, 10);
+const excerpt = entry.data.excerpt;
 const { Content } = await entry.render();
 ---
 
-<BaseLayout title={`${title} | 轩辕李`}>
-  <main>
-    <Navbar client:load />
-    <article class="min-h-screen pt-24 pb-16 px-6 cursor-default">
-      <div class="max-w-3xl mx-auto">
-        <!-- 返回 -->
+<BaseLayout title={`${title} | ${profile.name}`} description={excerpt}>
+  <Navbar />
+  <main class="py-12 sm:py-16 px-5 sm:px-8">
+    <article class="max-w-3xl mx-auto">
+      <div class="flex items-center justify-between gap-4 mb-10">
         <a
           href="/thoughts"
-          class="inline-flex items-center gap-2 text-[var(--text-secondary)] hover:text-white transition-colors mb-12"
+          class="inline-flex items-center gap-1.5 text-sm text-ink-muted hover:text-accent transition-colors"
         >
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-          </svg>
-          <span>返回列表</span>
+          <span aria-hidden="true">←</span>
+          <span>返回思考列表</span>
         </a>
-
-        <!-- 标题 -->
-        <h1 class="text-4xl font-bold mb-4">{title}</h1>
-        <time class="text-sm text-[var(--text-secondary)] mb-8 block">{date}</time>
-
-        <!-- 正文 -->
-        <div class="markdown-body">
-          <Content />
-        </div>
+        <a
+          href="/"
+          class="text-xs text-ink-subtle hover:text-accent transition-colors"
+        >
+          回到首页
+        </a>
       </div>
+
+      <header class="pb-8 border-b border-line mb-10">
+        <div class="flex items-center gap-2.5 font-mono text-xs text-ink-subtle mb-4">
+          <span class="px-2 py-0.5 rounded bg-accent-soft border border-accent/20 text-accent font-sans font-medium">
+            思考碎片
+          </span>
+          <time datetime={date} class="tabular-nums">{date}</time>
+          <span class="text-line-strong" aria-hidden="true">·</span>
+          <span>{profile.name}</span>
+        </div>
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-[1.28]">
+          {title}
+        </h1>
+        {excerpt && (
+          <p class="mt-4 text-base text-ink-muted leading-relaxed">
+            {excerpt}
+          </p>
+        )}
+      </header>
+
+      <div class="markdown-body">
+        <Content />
+      </div>
+
+      <!-- 上一篇 / 下一篇导航 -->
+      {(newer || older) && (
+        <nav
+          class="mt-14 pt-6 border-t border-line grid grid-cols-1 sm:grid-cols-2 gap-4"
+          aria-label="相邻文章导航"
+        >
+          <div>
+            {newer && (
+              <a
+                href={`/thoughts/${newer.data.path || newer.slug}`}
+                class="group block p-4 rounded-xl bg-paper-card border border-line hover:border-accent/45 transition-colors h-full"
+              >
+                <div class="font-mono text-[11px] text-ink-subtle mb-1">← 较新一篇</div>
+                <div class="font-serif text-sm font-bold text-ink group-hover:text-accent transition-colors leading-snug">
+                  {newer.data.title}
+                </div>
+              </a>
+            )}
+          </div>
+          <div>
+            {older && (
+              <a
+                href={`/thoughts/${older.data.path || older.slug}`}
+                class="group block p-4 rounded-xl bg-paper-card border border-line hover:border-accent/45 transition-colors text-left sm:text-right h-full"
+              >
+                <div class="font-mono text-[11px] text-ink-subtle mb-1">较早一篇 →</div>
+                <div class="font-serif text-sm font-bold text-ink group-hover:text-accent transition-colors leading-snug">
+                  {older.data.title}
+                </div>
+              </a>
+            )}
+          </div>
+        </nav>
+      )}
+
+      <footer class="mt-12 pt-6 border-t border-line flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ink-subtle">
+        <div class="font-mono">© 2018-{currentYear} {profile.name}</div>
+        <div class="flex items-center gap-5">
+          <a href="/#collaborate" class="hover:text-accent transition-colors">与我合作</a>
+          <a href="/#contact" class="hover:text-accent transition-colors">写信给我</a>
+          <a href={profile.archiveUrl} class="hover:text-accent transition-colors">技术知识库</a>
+        </div>
+      </footer>
     </article>
   </main>
 </BaseLayout>

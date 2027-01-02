@@ -1,0 +1,157 @@
+---
+import { principles } from '@/content/site';
+import type { ArchivePost, Thought } from '@/lib/types';
+
+interface FeaturedItem extends ArchivePost {
+  label: string;
+  note: string;
+}
+
+interface Props {
+  thoughts: Thought[];
+  featuredArchive: FeaturedItem[];
+}
+
+const { thoughts, featuredArchive } = Astro.props;
+---
+
+<section id="writing" class="py-16 sm:py-20 border-b border-line scroll-mt-16">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <!-- 章节头部 -->
+    <div class="max-w-2xl mb-10 sm:mb-12">
+      <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+        <span class="font-serif">五</span>
+        <span aria-hidden="true">·</span>
+        <span>思考与来路</span>
+      </div>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+        核心判断与精选写作
+      </h2>
+      <p class="mt-3.5 text-[15px] sm:text-base text-ink-muted leading-relaxed">
+        先亮出我做产品与工程决策时的底牌，再留两栏阅读入口：一边是当下的碎片思考，一边是经得住时间检验的技术长文。
+      </p>
+    </div>
+
+    <!-- 上半部分：核心判断（杂志排版，细顶线无厚重框） -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-x-7 gap-y-8 mb-14 sm:mb-16">
+      {principles.map((item) => (
+        <div class="pt-4 border-t-2 border-ink/15 hover:border-accent transition-colors">
+          <span class="font-mono text-xs text-accent font-medium">{item.index}</span>
+          <h3 class="font-serif text-base font-bold text-ink mt-2 leading-snug">
+            {item.title}
+          </h3>
+          <p class="mt-2.5 text-sm text-ink-muted leading-[1.75]">
+            {item.description}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <!-- 下半部分：双栏精选阅读 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10">
+      <!-- 左栏：主站思考 -->
+      <div class="bg-paper-card border border-line rounded-2xl p-6 sm:p-7 flex flex-col">
+        <div class="flex items-baseline justify-between gap-3 pb-4 border-b border-line">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-ink">主站思考</h3>
+            <p class="text-xs text-ink-subtle mt-1">关于 AI 协作、Agent 与产品判断的近期笔记</p>
+          </div>
+          <a
+            href="/thoughts"
+            class="text-xs font-medium text-accent hover:text-accent-hover transition-colors shrink-0"
+          >
+            查看全部 →
+          </a>
+        </div>
+
+        <ul class="divide-y divide-line flex-1">
+          {thoughts.map((thought) => (
+            <li>
+              <a
+                href={`/thoughts/${thought.slug}`}
+                class="group block py-4 hover:bg-paper/60 -mx-2 px-2 rounded-lg transition-colors"
+              >
+                <div class="flex items-center gap-2 mb-1.5">
+                  <time
+                    datetime={thought.date}
+                    class="font-mono text-xs text-ink-subtle tabular-nums"
+                  >
+                    {thought.date}
+                  </time>
+                  <span class="text-line-strong" aria-hidden="true">·</span>
+                  <span class="text-[11px] text-ink-subtle">思考</span>
+                </div>
+                <h4 class="font-serif text-base font-bold text-ink group-hover:text-accent transition-colors leading-snug">
+                  {thought.title}
+                </h4>
+                <p class="mt-1.5 text-sm text-ink-muted leading-relaxed line-clamp-2">
+                  {thought.excerpt}
+                </p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <!-- 右栏：深度长文精选（从 VuePress 真实抓取） -->
+      <div class="bg-paper-card border border-line rounded-2xl p-6 sm:p-7 flex flex-col">
+        <div class="flex items-baseline justify-between gap-3 pb-4 border-b border-line">
+          <div>
+            <h3 class="font-serif text-xl font-bold text-ink">深度长文精选</h3>
+            <p class="text-xs text-ink-subtle mt-1">精选自旧博客技术知识库的代表性基石长文</p>
+          </div>
+          <a
+            href="/archive/"
+            class="text-xs font-medium text-accent hover:text-accent-hover transition-colors shrink-0"
+          >
+            浏览知识库 →
+          </a>
+        </div>
+
+        {featuredArchive.length > 0 ? (
+          <ul class="divide-y divide-line flex-1">
+            {featuredArchive.map((post) => (
+              <li>
+                <a
+                  href={post.url}
+                  class="group block py-3.5 hover:bg-paper/60 -mx-2 px-2 rounded-lg transition-colors"
+                >
+                  <div class="flex items-center justify-between gap-2 mb-1">
+                    <div class="flex items-center gap-2">
+                      <span class="inline-flex items-center px-1.5 py-0.5 rounded bg-paper-warm border border-line text-[11px] text-ink-muted leading-none">
+                        {post.label}
+                      </span>
+                      {post.date && (
+                        <time
+                          datetime={post.date}
+                          class="font-mono text-xs text-ink-subtle tabular-nums"
+                        >
+                          {post.date}
+                        </time>
+                      )}
+                    </div>
+                    <span class="text-xs text-ink-subtle group-hover:text-accent transition-colors shrink-0">
+                      阅读 →
+                    </span>
+                  </div>
+                  <h4 class="font-serif text-[15.5px] font-bold text-ink group-hover:text-accent transition-colors leading-snug">
+                    {post.title}
+                  </h4>
+                  <p class="mt-1 text-xs sm:text-[13px] text-ink-muted leading-relaxed">
+                    {post.note}
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div class="py-10 text-sm text-ink-muted">
+            精选长文将在知识库索引就绪后自动呈现，你也可以直接前往{' '}
+            <a href="/archive/" class="text-accent hover:underline">/archive/</a>{' '}
+            浏览全部技术文章。
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

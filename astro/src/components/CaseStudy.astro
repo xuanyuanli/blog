@@ -1,0 +1,103 @@
+---
+import { caseStudies } from '@/content/site';
+
+function isExternalUrl(url: string): boolean {
+  return /^https?:\/\//.test(url);
+}
+---
+
+<section id="cases" class="py-16 sm:py-20 border-b border-line scroll-mt-16">
+  <div class="max-w-7xl mx-auto px-5 sm:px-8">
+    <!-- 章节头部 -->
+    <div class="max-w-2xl mb-10 sm:mb-12">
+      <div class="inline-flex items-center gap-2 font-mono text-xs text-accent tracking-wider mb-3">
+        <span class="font-serif">四</span>
+        <span aria-hidden="true">·</span>
+        <span>代表实战</span>
+      </div>
+      <h2 class="font-serif text-3xl sm:text-4xl font-bold text-ink leading-tight">
+        不只是讲方法论，也有跑在生产里的作品
+      </h2>
+      <p class="mt-3.5 text-[15px] sm:text-base text-ink-muted leading-relaxed">
+        从商业化数据产品、反爬采集底座到企业级系统演进与自动化运维，以下三条主线构成了我解决复杂问题的底气。
+      </p>
+    </div>
+
+    <!-- 杂志风纵深案例列表 -->
+    <div class="space-y-6">
+      {caseStudies.map((study) => (
+        <article class="bg-paper-card border border-line rounded-2xl p-6 sm:p-8 shadow-card hover:border-line-strong transition-colors">
+          <div class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.08fr)] gap-6 lg:gap-10 items-start">
+            <!-- 左：角色、标题、简介、标签 -->
+            <div>
+              <div class="flex flex-wrap items-center gap-2.5 mb-4">
+                <span class="font-mono text-xs text-ink-subtle tabular-nums">
+                  CASE {study.index}
+                </span>
+                <span class="h-3 w-px bg-line-strong" aria-hidden="true"></span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-accent-soft border border-accent/20 text-xs font-medium text-accent">
+                  {study.role}
+                </span>
+              </div>
+
+              <h3 class="font-serif text-2xl sm:text-[1.65rem] font-bold text-ink leading-snug">
+                {study.title}
+              </h3>
+
+              <p class="mt-3.5 text-[15px] text-ink-muted leading-[1.8]">
+                {study.description}
+              </p>
+
+              <div class="mt-5 flex flex-wrap gap-2">
+                {study.tags.map((tag) => (
+                  <span class="font-mono text-[11px] px-2.5 py-1 rounded-md bg-paper-warm border border-line text-ink-muted">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <!-- 右：核心亮点与入口 -->
+            <div class="lg:border-l lg:border-line lg:pl-8 flex flex-col justify-between h-full">
+              <div>
+                <div class="font-mono text-[11px] text-ink-subtle tracking-wider mb-3.5">
+                  核心工程亮点
+                </div>
+                <ul class="space-y-2.5">
+                  {study.highlights.map((highlight) => (
+                    <li class="flex items-start gap-2.5 text-sm text-ink leading-relaxed">
+                      <span
+                        class="mt-2 w-1.5 h-1.5 rounded-[1px] bg-accent shrink-0"
+                        aria-hidden="true"
+                      ></span>
+                      <span>{highlight}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {study.links && study.links.length > 0 && (
+                <div class="mt-6 pt-4 border-t border-line flex flex-wrap items-center gap-x-5 gap-y-2">
+                  {study.links.map((link) => {
+                    const ext = isExternalUrl(link.url);
+                    return (
+                      <a
+                        href={link.url}
+                        target={ext ? '_blank' : undefined}
+                        rel={ext ? 'noopener noreferrer' : undefined}
+                        class="inline-flex items-center gap-1 text-sm font-medium text-accent hover:text-accent-hover transition-colors"
+                      >
+                        <span>{link.label}</span>
+                        <span aria-hidden="true">{ext ? '↗' : '→'}</span>
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
