@@ -17,7 +17,7 @@ export const profile: Profile = {
   heroSubtitle: '让 AI 想法落地为跑得稳的产品',
   mantraLines: ['懂技术  懂产品  懂运维', '定架构  控成本  保落地'],
   bio: '深耕全栈架构与生产运维多年，如今专注协助团队与独立创业者完成 AI 产品从 0→1 的技术落地。复杂的数据抓取与自动化管道工程，是我交付中最锋利的一把刀。',
-  avatar: '/img/avatar.png',
+  avatar: '/images/avatar.png',
   avatarRole: '全栈架构师 · AI 产品实践者',
   statusBadge: '开放合作中',
   github: 'https://github.com/xuanyuanli',
