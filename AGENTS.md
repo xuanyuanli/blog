@@ -8,8 +8,8 @@
 
 ```text
 .
-├── astro/           # 新站，Astro + React + Tailwind CSS
-├── vuepress/        # 旧博客，VuePress + vdoing 主题，历史技术文章归档
+├── astro/           # 新站，Astro + Tailwind CSS（个人可协作接口主站 + 英文单页 /en/）
+├── vuepress/        # 旧博客，VuePress + vdoing 主题，持续生长的技术知识库（部署至 /archive/）
 ├── agents/          # Cursor CLI 调研编排（如 ai-bubble-playbook）
 └── build.sh         # 服务器侧构建部署脚本
 ```
@@ -22,7 +22,12 @@
 - `../personal-assistant/weekly-rotation/`：ETF 周线轮动策略常驻服务（含回测）
 - `../personal-assistant/stock-cli/`：A 股尾随止损 CLI（波动分级、止损线）
 
-新站负责当前个人品牌页和 AI 编程相关内容；旧站保存大量历史技术文章，并通常部署到归档路径。
+新站定位为 **AI 产品架构顾问 · 可协作接口**（中文主站 `/` + 英文单页 `/en/`），负责个人定位、合作方式、代表实战、近期动态与观点思考；旧站作为持续生长的**技术知识库**部署在 `/archive/`，并通过 Astro 构建期扫描与主站双向打通。
+
+### 内容写作分工
+
+- **Astro 新站（`astro/src/content/thoughts/` 与 `site.ts`）**：面向合作方、决策者与同行的观点思考、产品/架构判断、实战复盘与近期动态。
+- **VuePress 技术知识库（`vuepress/docs/`）**：面向工程师与长期复用的体系化技术长文、迁移指南、底层原理与工程手册。
 
 ## 通用工作规则
 
@@ -39,11 +44,9 @@
 
 技术栈：
 
-- Astro 5
-- React 19
+- Astro 5（纯 `.astro` 静态组件为主，零多余客户端 JS 运行时）
 - TypeScript
-- Tailwind CSS
-- Framer Motion
+- Tailwind CSS（暖宣纸白 `#FAF8F4` + 深炭黑 `#1C1917` + 暖陶土橙 `#D95B26` 编辑部风格）
 
 常用命令：
 
@@ -55,21 +58,28 @@ npm run build
 npm run preview
 ```
 
-关键目录：
+关键目录与文件：
 
-- `src/pages/`：页面路由。
-- `src/components/`：React 展示组件。
-- `src/layouts/`：Astro 布局。
-- `src/styles/globals.css`：全局样式。
+- `src/pages/index.astro`：中文首页（启用语言自动跳转与 `hreflang`）。
+- `src/pages/en/index.astro`：英文单页协作接口（面向 Apify / GitHub / Dev.to 等海外访客，不反向跳转中文）。
+- `src/pages/thoughts/`：思考碎片列表页与详情页。
+- `src/components/`：纯 `.astro` 展示组件（`Navbar.astro` 支持 `lang="zh" | "en"`）。
+- `src/layouts/BaseLayout.astro`：全站暖白基础布局、`hreflang`、根路径浏览器语言自动检测与 `a[data-lang-switch]` 偏好持久化脚本。
+- `src/styles/globals.css`：本地 `Geist` 字体声明、全局暖纸媒样式与浅色 `.markdown-body` 排版（禁止引入国内可能阻塞首屏的 Google Fonts 外链）。
+- `src/lib/archive.ts`：构建期只读扫描 `../vuepress/docs/` frontmatter，自动聚合文章总数、四大知识域篇数、最新动态与精选长文（目录缺失时优雅降级）。
 - `src/content/thoughts/`：思考文章内容集合。
 - `src/content/config.ts`：内容集合 schema。
-- `src/content/site.ts`：个人信息、导航、核心观点和案例配置。
+- `src/content/site.ts`：中文站个人信息、导航、手动置顶动态、合作方式、实战案例、核心判断与精选长文 permalink 配置。
+- `src/content/site.en.ts`：英文单页 `/en/` 的定位、动态、合作方式、实战案例与联系模板配置。
+- `public/images/`：Astro 静态图片目录（如 `/images/avatar.png`）。
 
-内容约定：
+内容与开发约定：
 
+- **静态资源路径避坑**：线上 Nginx 存在旧博客兼容规则 `location ~ ^/(assets|asset|img)/` 指向 `/var/www/blog-archive`。Astro 新站静态图片**禁止**放在 `public/img/`、`public/assets/` 或 `public/asset/`，统一放入 `public/images/`。
+- **双语切换约定**：`localStorage` 键名为 `site-lang-pref`（`'zh' | 'en'`）。所有手动切换链接须带 `data-lang-switch="zh"` 或 `"en"`；仅根路径 `/` 启用首屏前自动语言跳转（忽略常见爬虫 UA），`/en/` 与 `/thoughts/*` 不做自动跳转。
 - `thoughts` 文章需要包含 frontmatter：`title`、`date`、`excerpt`，可选 `path`。
-- 站点身份信息集中在 `src/content/site.ts`，修改姓名、标语、联系方式、导航或首页文案时优先检查这里。
-- 新增页面或组件时遵循现有 Astro 页面 + React 组件的分工，避免把全站配置散落到组件内部。
+- 中英文站点文案分别集中在 `src/content/site.ts` 与 `src/content/site.en.ts`，修改标语、动态、合作方式、案例或联系方式时优先检查这里。
+- 新增页面或组件优先使用纯 `.astro` 组件，避免重新引入重型前端动效或把全站配置散落到组件内部。
 
 ## VuePress 旧博客
 
@@ -107,10 +117,11 @@ npm run deploy
 - `utils/`：frontmatter 编辑、百度推送、FTP 同步等脚本。
 - `project/spring-jdk17-demo/`：Java 17 / Spring Boot 示例项目。
 
-内容约定：
+内容与主题约定：
 
 - 文章文件和目录大量使用数字前缀控制排序，新增或重命名时要保持当前命名风格。
-- Markdown frontmatter 会影响分类、归档、导航和 SEO，批量修改前优先查看相邻文章格式。
+- Markdown frontmatter 会影响分类、归档、导航、SEO，以及 Astro 主站构建期聚合（`title`、`date`、`permalink`、`categories`），新增或批量修改前优先查看相邻文章格式。
+- 视觉与回流约定：`docs/.vuepress/styles/palette.styl` 与 `index.styl` 已与 Astro 主站统一为暖宣纸白 + 暖陶土橙（默认 `defaultMode: 'light'`），顶栏在 `docs/.vuepress/config.ts` 中保留 `← 返回主站` 与 `与我合作` 回流入口，修改主题时保持双站视觉一致。
 - 优化文章时，保持作者原有中文表达风格，不要把文章改成生硬的模板化说明。
 
 ## personal-ops 运维工具
@@ -195,10 +206,11 @@ python scripts/docx/docx.py unpack path/to/file.docx path/to/unpacked/
 
 ## 常见任务入口
 
-- 修改首页展示、个人信息、AI 编程观点：优先查看 `astro/src/content/site.ts` 和 `astro/src/components/`。
-- 新增思考文章：放在 `astro/src/content/thoughts/`，并补齐 frontmatter。
-- 修改历史技术文章：在 `vuepress/docs/` 下按分类查找，保持相邻文件格式。
-- 调整旧博客主题或插件：查看 `vuepress/docs/.vuepress/`。
+- 修改中文/英文首页展示、合作方式、动态或案例：优先查看 `astro/src/content/site.ts`、`astro/src/content/site.en.ts` 与 `astro/src/components/`。
+- 调整双站构建期文章聚合或知识域分类：查看 `astro/src/lib/archive.ts`。
+- 新增观点/思考文章：放在 `astro/src/content/thoughts/`，并补齐 frontmatter。
+- 新增或修改体系化技术长文：在 `vuepress/docs/` 下按分类维护，发布后如需在主站更新最新动态与统计，同步重新部署 Astro（`pops blog new` 或 `pops blog all`）。
+- 调整旧博客主题、配色或插件：查看 `vuepress/docs/.vuepress/`。
 - AI 算力主线 + 成交额 Top200 + 右侧技术筛选：使用 `.cursor/skills/ai-right-side-screen/`；结果持久化在 `data/ai-pool.json`、`data/exclude-codes.txt`。
 - 调整 ETF 周线轮动策略或回测：查看 `../personal-assistant/weekly-rotation/src/`（策略参数在 `config.ts`，回测在 `backtest.ts`），部署用 `pops rotation`。
 - 部署/调整 Vaultwarden：查看 `../personal-assistant/vaultwarden/`，部署用 `pops nginx` + `pops vault`。

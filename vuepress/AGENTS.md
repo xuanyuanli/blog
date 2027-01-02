@@ -4,7 +4,7 @@
 
 ## 项目概述
 
-这是基于 VuePress 和 vdoing 主题的旧技术博客，线上作为归档站点部署。内容覆盖后端（Java、Spring）、前端（JavaScript、HTML/CSS）、系统架构等。
+这是基于 VuePress 和 vdoing 主题的技术知识库（部署在 `/archive/` 子路径），已与根目录 `../astro/` 个人主站统一为暖宣纸白 + 暖陶土橙编辑部色板（默认浅色模式，顶栏带主站回流入口）。内容覆盖后端（Java、Spring）、前端（JavaScript、TypeScript、Node.js、HTML/CSS）、系统架构与运维安全等，且 `../astro/src/lib/archive.ts` 会在主站构建期扫描本目录 `docs/` 的 frontmatter 进行统计与精选聚合。
 
 本目录包含两部分：
 
